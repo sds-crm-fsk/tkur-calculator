@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТКУР — Аттестация (электротехника)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#2b2d3a;color:#e0e0e8;padding:20px;min-height:100vh;}
+.container{max-width:1100px;margin:0 auto;}
+.header{text-align:center;padding:24px 0 16px;border-bottom:1px solid #4a4d5e;}
+.header h1{font-size:26px;color:#fff;margin-bottom:4px;}
+.header .subtitle{font-size:13px;color:#9498ad;margin-bottom:6px;}
+.header .author{font-size:14px;color:#7b8cff;font-weight:600;}
+.header .operator{font-size:14px;color:#b0b3c8;}
+.admin-bar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;}
+.admin-bar .admin-status{color:#9498ad;font-weight:600;}
+.admin-bar .admin-btn{background:#4a4d5e;border:1px solid #5a5e72;color:#e0e0e8;padding:6px 14px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;}
+.admin-bar .admin-btn:hover{background:#5a5e72;}
+.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap;}
+.tab{padding:10px 18px;background:#36394a;border:1px solid #4a4d5e;color:#9498ad;cursor:pointer;border-radius:8px 8px 0 0;font-size:14px;transition:all .2s;font-family:inherit;}
+.tab:hover{color:#b0b3c8;border-color:#5a5e72;}
+.tab.active{background:#7b8cff;color:#fff;font-weight:600;border-color:#7b8cff;box-shadow:0 -2px 12px rgba(123,140,255,.45);}
+.tab.admin-only{display:none;}
+body.is-admin .tab.admin-only{display:inline-block;}
+.tab-content{display:none;background:#36394a;border-radius:0 8px 8px 8px;padding:28px;}
+.tab-content.active{display:block;}
+.op-line{font-size:13px;color:#b0b3c8;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #4a4d5e;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;color:#9498ad;margin-bottom:4px;}
+.form-group input,.form-group select{width:100%;padding:9px 12px;background:#2e3142;border:1px solid #4a4d5e;color:#e0e0e8;border-radius:6px;font-size:14px;font-family:inherit;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#7b8cff;}
+.form-group input[readonly]{background:#252735;border-color:#4a4d5e;color:#b0b3c8;cursor:not-allowed;}
+.form-row{display:flex;gap:16px;flex-wrap:wrap;}
+.form-row .form-group{flex:1;min-width:180px;}
+.btn{padding:10px 22px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;font-family:inherit;margin-right:8px;margin-bottom:8px;}
+.btn-primary{background:#7b8cff;color:#fff;}
+.btn-primary:hover{background:#6b7dff;}
+.btn-secondary{background:#4a4d5e;color:#e0e0e8;}
+.btn-secondary:hover{background:#5a5e72;}
+.btn-export{background:#3a7d44;color:#fff;}
+.btn-export:hover{background:#2e6b38;}
+.btn-danger{background:#8b2020;color:#fff;}
+.btn-danger:hover{background:#a02828;}
+.result{margin-top:20px;padding:16px;border-radius:8px;font-size:16px;font-weight:600;text-align:center;}
+.result-green{background:rgba(46,160,67,.2);color:#4ade80;border:1px solid #2e6b38;}
+.result-yellow{background:rgba(200,150,30,.2);color:#fbbf24;border:1px solid #b58a20;}
+.result-orange{background:rgba(255,140,0,.18);color:#ff9500;border:1px solid #cc7600;}
+.result-red{background:rgba(200,50,50,.2);color:#f87171;border:1px solid #8b2020;}
+.result-details{margin-top:12px;font-size:13px;color:#9498ad;font-weight:normal;text-align:left;}
+.result-details div{padding:3px 0;}
+.toggle{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.toggle input{width:auto;}
+.toggle label{margin:0;color:#e0e0e8;font-size:14px;}
+.hint{font-size:12px;color:#6b6e85;margin-top:6px;min-height:16px;}
+.admin-only-block{display:none;}
+body.is-admin .admin-only-block{display:block;}
+.test-wrap{max-width:820px;margin:0 auto;}
+.test-progress{height:6px;background:#2e3142;border-radius:4px;overflow:hidden;margin-bottom:12px;}
+.test-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#7b8cff,#a5b1ff);transition:width .35s ease;border-radius:4px;}
+.test-meta{display:flex;justify-content:space-between;font-size:13px;color:#9498ad;margin-bottom:18px;}
+.bank-info{font-size:12px;color:#7b8cff;margin-bottom:14px;padding:8px 12px;background:rgba(123,140,255,.08);border-left:3px solid #7b8cff;border-radius:4px;}
+.section-pills{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+.sec-pill{flex:1;min-width:180px;padding:10px 14px;background:#2e3142;border:1px solid #4a4d5e;border-radius:8px;font-size:12px;color:#9498ad;text-align:center;transition:all .2s;}
+.sec-pill.active{background:#3f4256;border-color:#7b8cff;color:#fff;font-weight:600;}
+.sec-pill.done{background:rgba(46,160,67,.15);border-color:#2e6b38;color:#4ade80;}
+.sec-pill.pending{opacity:.55;}
+.q-card{background:#2e3142;border:1px solid #4a4d5e;border-radius:12px;padding:28px;margin-bottom:20px;}
+.q-num{font-size:12px;color:#7b8cff;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600;}
+.q-text{font-size:18px;color:#fff;line-height:1.5;margin-bottom:24px;font-weight:500;}
+.answer-card{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;background:#36394a;border:1px solid #4a4d5e;border-radius:10px;cursor:pointer;transition:all .15s;margin-bottom:10px;text-align:left;width:100%;font-family:inherit;font-size:15px;color:#e0e0e8;line-height:1.45;}
+.answer-card:hover:not(:disabled){border-color:#7b8cff;background:#3f4256;}
+.answer-card.selected{border-color:#7b8cff;background:rgba(123,140,255,.15);}
+.answer-card.selected .num{background:#7b8cff;color:#fff;border-color:#7b8cff;}
+.answer-card .num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#252735;color:#9498ad;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:1px solid #4a4d5e;}
+.answer-card span:last-child{flex:1;padding-top:3px;}
+.answer-card:disabled{cursor:default;}
+.answer-card.flash-correct{background:rgba(46,160,67,.35)!important;border-color:#4ade80!important;animation:flashGreen .7s ease;}
+.answer-card.flash-wrong{background:rgba(200,50,50,.35)!important;border-color:#f87171!important;animation:flashRed .7s ease;}
+.answer-card.flash-correct .num{background:#4ade80;border-color:#4ade80;color:#0b2a13;}
+.answer-card.flash-wrong .num{background:#f87171;border-color:#f87171;color:#2a0b0b;}
+@keyframes flashGreen{0%{background:rgba(46,160,67,0);}30%{background:rgba(46,160,67,.55);}100%{background:rgba(46,160,67,.35);}}
+@keyframes flashRed{0%{background:rgba(200,50,50,0);}30%{background:rgba(200,50,50,.55);}100%{background:rgba(200,50,50,.35);}}
+.section-timer{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#252735;border:1px solid #4a4d5e;border-radius:8px;margin-bottom:14px;font-size:14px;}
+.section-timer .timer-label{color:#9498ad;font-size:13px;}
+.section-timer .timer-value{font-family:'Consolas',monospace;font-size:20px;font-weight:700;color:#4ade80;transition:color .3s;}
+.section-timer .timer-value.warn{color:#fbbf24;}
+.section-timer .timer-value.danger{color:#f87171;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.confirm-overlay{position:fixed;inset:0;background:rgba(10,12,20,.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;animation:fadeIn .15s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.confirm-box{background:#2e3142;border:1px solid #4a4d5e;border-radius:14px;padding:26px 28px;max-width:560px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:popIn .2s ease;}
+@keyframes popIn{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+.confirm-icon{width:52px;height:52px;border-radius:50%;background:rgba(123,140,255,.15);border:2px solid #7b8cff;display:flex;align-items:center;justify-content:center;font-size:26px;color:#7b8cff;margin:0 auto 14px;font-weight:700;}
+.confirm-title{font-size:19px;color:#fff;font-weight:600;text-align:center;margin-bottom:8px;}
+.confirm-subtitle{font-size:13px;color:#9498ad;text-align:center;margin-bottom:18px;}
+.confirm-body{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;background:#252735;border:1px solid #4a4d5e;border-radius:10px;margin-bottom:22px;}
+.confirm-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#7b8cff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+.confirm-text{color:#e0e0e8;font-size:15px;line-height:1.5;padding-top:3px;flex:1;}
+.confirm-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.confirm-actions .btn-nav{min-width:170px;padding:12px 24px;font-size:14px;}
+.confirm-actions .btn-nav.primary{background:#4ade80;border-color:#4ade80;color:#0b2a13;}
+.confirm-actions .btn-nav.primary:hover{background:#3dc46f;border-color:#3dc46f;}
+.confirm-actions .btn-nav:not(.primary){background:#36394a;border-color:#4a4d5e;color:#b0b3c8;}
+.confirm-actions .btn-nav:not(.primary):hover{background:#4a4d5e;color:#fff;}
+.test-nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px;}
+.btn-nav{padding:12px 26px;background:#36394a;border:1px solid #4a4d5e;color:#e0e0e8;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;}
+.btn-nav:hover:not(:disabled){background:#3f4256;border-color:#7b8cff;}
+.btn-nav:disabled{opacity:.35;cursor:not-allowed;}
+.btn-nav.primary{background:#7b8cff;border-color:#7b8cff;color:#fff;}
+.btn-nav.primary:hover:not(:disabled){background:#6b7dff;border-color:#6b7dff;}
+.btn-nav.primary:disabled{background:#4a4d5e;border-color:#4a4d5e;}
+.results-section{margin-top:20px;padding:16px;background:#2e3142;border:1px solid #4a4d5e;border-radius:8px;}
+.results-section h3{color:#fff;font-size:15px;margin-bottom:12px;font-weight:600;}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:8px;border-radius:6px;background:#252735;border-left:3px solid #4a4d5e;}
+.result-row.done{border-left-color:#4ade80;background:rgba(46,160,67,.08);}
+.result-row.annulled{border-left-color:#f87171;background:rgba(200,50,50,.08);}
+.result-row .r-label{font-size:14px;color:#b0b3c8;}
+.result-row .r-value{font-size:18px;font-weight:700;color:#4ade80;font-family:'Consolas',monospace;}
+.result-row.annulled .r-value{color:#f87171;}
+.result-row.pending .r-value{color:#6b6e85;font-weight:400;font-size:14px;font-style:italic;}
+.kbd-hint{font-size:11px;color:#6b6e85;text-align:center;margin-top:10px;}
+.kbd-hint kbd{background:#252735;border:1px solid #4a4d5e;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:11px;color:#b0b3c8;}
+.history-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;}
+.history-table th,.history-table td{padding:8px 10px;border-bottom:1px solid #4a4d5e;text-align:left;}
+.history-table th{color:#7b8cff;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+.history-table td{color:#e0e0e8;}
+.history-table tr:hover{background:rgba(123,140,255,.06);}
+.auth-error{color:#f87171;font-size:13px;margin-top:10px;min-height:18px;}
+.wrong-registry{margin-top:24px;padding:20px;background:#2e3142;border:1px solid #4a4d5e;border-radius:10px;}
+.wrong-registry h3{color:#7b8cff;font-size:17px;margin-bottom:14px;font-weight:700;border-bottom:1px solid #4a4d5e;padding-bottom:8px;}
+.wrong-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;}
+.wrong-table th,.wrong-table td{padding:8px 10px;border-bottom:1px solid #4a4d5e;text-align:left;vertical-align:top;}
+.wrong-table th{color:#7b8cff;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+.wrong-table td{color:#e0e0e8;}
+.wrong-table .sec-q{color:#fbbf24;font-weight:600;}
+.wrong-table .sec-l{color:#a5b1ff;font-weight:600;}
+.wrong-table .sec-m{color:#4ade80;font-weight:600;}
+.wrong-table .chosen{color:#f87171;}
+.wrong-table .correct{color:#4ade80;}
+.wrong-table tr:hover{background:rgba(123,140,255,.06);}
+.theory-wrap{max-width:960px;margin:0 auto;}
+.theory-hero{text-align:center;padding:20px 0 24px;border-bottom:1px solid #4a4d5e;margin-bottom:28px;}
+.theory-eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#7b8cff;margin-bottom:10px;font-weight:600;}
+.theory-title{font-size:28px;color:#fff;margin-bottom:14px;line-height:1.3;font-weight:700;}
+.theory-lead{font-size:16px;color:#b0b3c8;line-height:1.65;max-width:720px;margin:0 auto;}
+.theory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:28px;}
+.theory-card{background:#2e3142;border:1px solid #4a4d5e;border-radius:12px;padding:22px 22px 20px;transition:border-color .2s, transform .2s;}
+.theory-card:hover{border-color:#7b8cff;transform:translateY(-2px);}
+.theory-card-icon{font-family:'Consolas',monospace;font-size:13px;font-weight:700;color:#7b8cff;letter-spacing:2px;margin-bottom:10px;}
+.theory-card h3{font-size:16px;color:#fff;margin-bottom:10px;font-weight:600;}
+.theory-card p{font-size:14px;color:#b0b3c8;line-height:1.65;}
+.theory-card strong{color:#e0e0e8;}
+.theory-card em{color:#a5b1ff;font-style:italic;}
+.theory-quote{margin:24px auto;padding:22px 26px;background:rgba(123,140,255,.08);border-left:4px solid #7b8cff;border-radius:8px;color:#c5c9e0;font-size:15px;line-height:1.7;font-style:italic;max-width:800px;}
+.theory-thanks{text-align:center;padding:22px;background:#2e3142;border:1px dashed #4a4d5e;border-radius:12px;max-width:720px;margin:0 auto;}
+.theory-thanks h3{font-size:16px;color:#7b8cff;margin-bottom:10px;font-weight:600;}
+.theory-thanks p{font-size:14px;color:#b0b3c8;line-height:1.65;}
+.final-block{margin-top:24px;padding:20px;background:#2e3142;border:1px solid #4a4d5e;border-radius:10px;}
+.final-block h3{color:#7b8cff;font-size:17px;margin-bottom:14px;font-weight:700;border-bottom:1px solid #4a4d5e;padding-bottom:8px;}
+.final-block .final-row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;color:#b0b3c8;gap:12px;}
+.final-block .final-row strong{color:#fff;text-align:right;}
+.protocol-box{margin-top:14px;padding:14px 18px;border-radius:8px;font-size:14px;line-height:1.55;}
+.protocol-green{background:rgba(46,160,67,.15);border-left:4px solid #4ade80;color:#b8f0c8;}
+.protocol-yellow{background:rgba(200,150,30,.15);border-left:4px solid #fbbf24;color:#fde9a8;}
+.protocol-red{background:rgba(200,50,50,.15);border-left:4px solid #f87171;color:#fcc;}
+.protocol-box h4{margin-bottom:6px;font-size:15px;color:#fff;}
+.new-attestation-wrap{text-align:center;margin-top:20px;padding-top:20px;border-top:1px solid #4a4d5e;}
+.subindex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px;}
+.subindex-card{background:#2e3142;border:1px solid #4a4d5e;border-radius:10px;padding:16px 18px;}
+.subindex-card h4{font-size:14px;color:#7b8cff;margin-bottom:10px;font-weight:600;}
+.subindex-card .formula{font-family:'Consolas',monospace;font-size:11px;color:#9498ad;margin-bottom:10px;background:#252735;padding:6px 8px;border-radius:4px;word-break:break-word;}
+.subindex-card .sub-param{margin-bottom:8px;}
+.subindex-card .sub-param label{font-size:12px;color:#9498ad;display:block;margin-bottom:3px;}
+.subindex-card .sub-param input{width:100%;padding:6px 9px;background:#252735;border:1px solid #4a4d5e;color:#e0e0e8;border-radius:5px;font-size:13px;}
+.subindex-val{margin-top:10px;font-size:13px;font-weight:600;}
+.subindex-val.ok{color:#4ade80;}
+.subindex-val.warn{color:#fbbf24;}
+.subindex-val.bad{color:#f87171;}
+.lti-box{margin-top:14px;padding:14px 18px;border-radius:8px;font-size:14px;line-height:1.55;background:rgba(200,50,50,.12);border-left:4px solid #f87171;color:#fcc;}
+.lti-box h4{margin-bottom:6px;font-size:15px;color:#fff;}
+.grade-box{margin-top:16px;padding:16px 18px;border-radius:8px;font-size:14px;line-height:1.55;}
+.grade-ok{background:rgba(46,160,67,.15);border-left:4px solid #4ade80;color:#b8f0c8;}
+.grade-block{background:rgba(200,50,50,.15);border-left:4px solid #f87171;color:#fcc;}
+.grade-box h4{margin-bottom:6px;font-size:15px;color:#fff;}
+#tab4 .q-card,#tab4 .answer-card,#tab4 .q-text,#tab4 .q-num,#tab4 .bank-info,#tab4 .test-meta,#tab4 .sec-pill,#tab4 .section-timer{
+  -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.proctor-bar{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:8px 14px;background:#252735;border:1px solid #4a4d5e;border-radius:8px;margin-bottom:12px;font-size:12px;color:#9498ad;flex-wrap:wrap;}
+.proctor-bar .pb-item{display:flex;align-items:center;gap:6px;}
+.proctor-bar .pb-val{font-family:'Consolas',monospace;font-weight:700;color:#e0e0e8;font-size:13px;}
+.proctor-bar .pb-val.ok{color:#4ade80;}
+.proctor-bar .pb-val.warn{color:#fbbf24;}
+.proctor-bar .pb-val.bad{color:#f87171;animation:pulse 1s infinite;}
+.proctor-bar .pb-flag{background:rgba(200,50,50,.2);border:1px solid #8b2020;color:#f87171;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;}
+.proctor-warn-overlay{position:fixed;top:20px;right:20px;max-width:340px;background:#8b2020;color:#fff;padding:14px 18px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:10000;font-size:13px;line-height:1.5;animation:fadeIn .2s ease;}
+.proctor-warn-overlay strong{display:block;margin-bottom:4px;font-size:14px;}
+.veto-dual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;}
+.veto-card{padding:14px 16px;border-radius:8px;font-size:13px;line-height:1.5;}
+.veto-card.op{background:rgba(200,50,50,.12);border-left:4px solid #f87171;color:#fcc;}
+.veto-card.vis{background:rgba(123,140,255,.12);border-left:4px solid #7b8cff;color:#c5c9e0;}
+.veto-card h4{font-size:13px;color:#fff;margin-bottom:6px;}
+.veto-card .v-num{font-size:22px;font-weight:700;font-family:'Consolas',monospace;margin-bottom:4px;}
+.veto-card.op .v-num{color:#f87171;}
+.veto-card.vis .v-num{color:#7b8cff;}
+.checklist{list-style:none;margin:12px 0;}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#2e3142;border:1px solid #4a4d5e;border-radius:8px;margin-bottom:8px;font-size:13px;color:#b0b3c8;line-height:1.5;}
+.checklist li input{width:auto;margin-top:2px;flex-shrink:0;}
+.checklist li.checked{background:rgba(46,160,67,.1);border-color:#2e6b38;}
+.checklist li .cl-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:#7b8cff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;}
+.checklist li.checked .cl-num{background:#4ade80;color:#0b2a13;}
+.checklist li .cl-text{flex:1;}
+.checklist li .cl-text strong{color:#fff;}
+@media print{.no-print{display:none;}.tab-content{display:none;}.tab-content.active{display:block;}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>Теория компенсации управленческого разрыва</h1>
+<div class="subtitle">Калькулятор ТКУР — Аттестация (дистрибуция и продажи электротехники)</div>
+<div class="author">Автор и разработчик теории ТКУР: Литвинов</div>
+<div class="operator">Почта: aleksandr.litvinov.krm@gmail.com</div>
+</div>
+
+<div class="admin-bar">
+  <span id="admin-status" class="admin-status">Режим: обычный пользователь</span>
+  <button class="admin-btn" id="admin-login-btn" onclick="showAdminLogin()">🔑 Вход администратора</button>
+  <button class="admin-btn admin-only" onclick="adminLogout()">Выйти из админ-режима</button>
+</div>
+
+<div id="admin-login-modal" class="confirm-overlay" style="display:none;">
+  <div class="confirm-box">
+    <div class="confirm-icon">🔑</div>
+    <div class="confirm-title">Вход администратора</div>
+    <div class="confirm-subtitle">Доступ к журналу и полным данным</div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group" style="margin-bottom:0;"><label>Логин</label><input type="text" id="admin-login" placeholder="Логин"></div>
+      <div class="form-group" style="margin-bottom:0;"><label>Пароль</label><input type="password" id="admin-pass" placeholder="••••••••"></div>
+    </div>
+    <div class="auth-error" id="admin-login-err" style="text-align:center;"></div>
+    <div class="confirm-actions" style="margin-top:16px;">
+      <button type="button" class="btn-nav" onclick="hideAdminLogin()">Отмена</button>
+      <button type="button" class="btn-nav primary" onclick="adminLogin()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+<button class="tab active" onclick="showTabById('tab-theory')">О системе ТКУР</button>
+<button class="tab" onclick="showTabById('tab0')">Базовый расчёт</button>
+<button class="tab" onclick="showTabById('tab1')">Расширенный расчёт</button>
+<button class="tab" onclick="showTabById('tab2')">Симуляция Ткрит</button>
+<button class="tab" onclick="showTabById('tab4')">Аттестация (Q, L, M)</button>
+<button class="tab" onclick="showTabById('tab3')">Прокторинг</button>
+<button class="tab" onclick="showTabById('tab8')">🔄 Преемственность</button>
+<button class="tab" onclick="showTabById('tab9')">🛡 ВСР / ИТ-безопасность</button>
+<button class="tab admin-only" onclick="showTabById('tab6')">🧬 Цифровой след L</button>
+<button class="tab admin-only" onclick="showTabById('tab7')">📓 Журнал аттестаций</button>
+</div>
+
+<div class="tab-content active" id="tab-theory">
+  <div class="theory-wrap">
+    <div class="theory-hero">
+      <div class="theory-eyebrow">Теория компенсации управленческого разрыва</div>
+      <h1 class="theory-title">ТКУР — предиктивная система раннего предупреждения</h1>
+      <p class="theory-lead">ТКУР — это инженерная система раннего предупреждения о финансовых угрозах компании. Она выявляет и компенсирует математический дисбаланс между административной властью сотрудника и его реальным пониманием экономики сквозных бизнес-процессов.</p>
+    </div>
+    <div class="theory-grid">
+      <div class="theory-card"><div class="theory-card-icon">01</div><h3>Кто разработал</h3><p>Методологию разработал <strong>Литвинов Александр Игоревич</strong> — управленец с более чем двадцатилетним стажем в дистрибуции и B2B-продажах.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">02</div><h3>На чём основана</h3><p>В основе ТКУР — дилогия <em>«Питерский синдром, или Жёсткий менеджмент по-русски»</em>.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">03</div><h3>Закон Питера в цифрах</h3><p>Продвижение по службе консервирует административный рычаг, а понимание процессов деградирует.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">04</div><h3>Лидерство как катализатор краха</h3><p>Харизма и власть без финансовой зрячести — источник скрытых кассовых разрывов.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">05</div><h3>Институциональная среда</h3><p>Автоматические блокировки в учётных системах компенсируют человеческий фактор.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">06</div><h3>Прогноз точки системного излома</h3><p>Система рассчитывает время до деградации сотрудника до критического порога.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">07</div><h3>Три фундаментальных постулата</h3><p>Власть без понимания. Лидерство без зрячести. Среда компенсирует фактор.</p></div>
+      <div class="theory-card"><div class="theory-card-icon">08</div><h3>Протоколы реагирования</h3><p>Протокол А — «HR-Карантин». Протокол Б — ротация. Протокол В — блокировки.</p></div>
+    </div>
+    <div class="theory-quote">«Мудрёные мысли как дремучий лес: чем больше углубляешься, тем больше заблуждаешься».</div>
+    <div class="theory-thanks"><h3>Команда единомышленников</h3><p>Создать калькулятор ТКУР помогла команда практиков из дистрибуции и управления.</p></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab0">
+<div class="op-line">Базовый расчёт (§2). Порог: T&lt;2 → 50%, 2≤T≤5 → 40%, T&gt;5 → 30%. X — амортизатор власти (ГД=1 … линейный оператор=10).</div>
+<div class="admin-only-block">
+  <div class="form-row">
+    <div class="form-group"><label>ФИО сотрудника (админ)</label><input type="text" id="b_fio" placeholder="Иванов Иван Иванович"></div>
+    <div class="form-group"><label>Табельный номер (админ)</label><input type="text" id="b_tab" placeholder="12345"></div>
+  </div>
+  <button class="btn btn-secondary" onclick="loadBasicFromJournal()">Загрузить должность, Q, L, M из журнала</button>
+  <div class="hint" id="b_load_hint"></div>
+</div>
+<div class="form-row" style="margin-top:18px;">
+<div class="form-group"><label>Должность</label><select id="b_pos" onchange="setXBasic()">
+  <option value="1">Генеральный директор</option>
+  <option value="2">Коммерческий / Операционный директор</option>
+  <option value="3">Директор по продажам / Директор по закупкам</option>
+  <option value="4">Руководитель департамента / отдела</option>
+  <option value="5">Руководитель группы продаж (РГП) / управляющий филиалом</option>
+  <option value="6">Ведущий КАМ / Категорийный менеджер</option>
+  <option value="7">jKAM / Супервайзер</option>
+  <option value="8">Проектный менеджер / Менеджер по продажам</option>
+  <option value="9">Региональный представитель</option>
+  <option value="10">Ассистент отдела продаж / Линейный оператор</option>
+</select></div>
+<div class="form-group"><label>Параметр X (амортизатор)</label><input type="text" id="b_x" readonly value="1" tabindex="-1"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Стаж (T, лет)</label><input type="number" id="b_t" value="3" min="1" step="1"></div>
+<div class="form-group"><label>L</label><input type="number" id="b_l" value="0.30" min="0.01" max="1" step="0.01"></div>
+<div class="form-group"><label>Q</label><input type="number" id="b_q" value="70" min="1" max="100" step="1"></div>
+<div class="form-group"><label>M</label><input type="number" id="b_m" value="0.70" min="0.01" max="1" step="0.01"></div>
+</div>
+<button class="btn btn-primary" onclick="calcBasic()">Рассчитать</button>
+<button class="btn btn-export no-print" onclick="exportBasic()">📄 Экспорт в PDF</button>
+<button class="btn btn-export no-print" onclick="exportBasicExcel()">📊 Экспорт в Excel</button>
+<div id="b_result"></div>
+</div>
+
+<div class="tab-content" id="tab1">
+<div class="op-line">Расширенный расчёт (§10–§11). Зоны — по тому же правилу. X инвертирован: ГД=10 … линейный оператор=1. При ВЕТО (§7.4) выводятся два значения N: операционный (Ksd=1.0) и визуальный (Ksd=0.10).</div>
+<div class="admin-only-block">
+  <div class="form-row">
+    <div class="form-group"><label>ФИО сотрудника (админ)</label><input type="text" id="e_fio" placeholder="Иванов Иван Иванович"></div>
+    <div class="form-group"><label>Табельный номер (админ)</label><input type="text" id="e_tab" placeholder="12345"></div>
+  </div>
+  <button class="btn btn-secondary" onclick="loadExtendedFromJournal()">Загрузить должность, Q, L, M из журнала</button>
+  <div class="hint" id="e_load_hint"></div>
+</div>
+<div class="form-row" style="margin-top:18px;">
+<div class="form-group"><label>Должность</label><select id="e_pos" onchange="setXExtended()">
+  <option value="10">Генеральный директор</option>
+  <option value="9">Коммерческий / Операционный директор</option>
+  <option value="8">Директор по продажам / Директор по закупкам</option>
+  <option value="7">Руководитель департамента / отдела</option>
+  <option value="6">Руководитель группы продаж (РГП) / управляющий филиалом</option>
+  <option value="5">Ведущий КАМ / Категорийный менеджер</option>
+  <option value="4">jKAM / Супервайзер</option>
+  <option value="3">Проектный менеджер / Менеджер по продажам</option>
+  <option value="2">Региональный представитель</option>
+  <option value="1">Ассистент отдела продаж / Линейный оператор</option>
+</select></div>
+<div class="form-group"><label>Параметр X (масштаб власти)</label><input type="text" id="e_x" readonly value="10" tabindex="-1"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Стаж (T)</label><input type="number" id="e_t" value="4" min="1" step="1"></div>
+<div class="form-group"><label>L</label><input type="number" id="e_l" value="0.30" min="0.01" max="1" step="0.01"></div>
+<div class="form-group"><label>Q</label><input type="number" id="e_q" value="70" min="1" max="100" step="1"></div>
+<div class="form-group"><label>M</label><input type="number" id="e_m" value="0.70" min="0.01" max="1" step="0.01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>P — институциональный барьер (0–0.40)</label>
+<select id="e_p">
+  <option value="0.00">P = 0.00 — Нулевой барьер: Excel, ручные цены, отгрузка должникам без проверок</option>
+  <option value="0.10">P = 0.10 — Слабый барьер: действия в ERP фиксируются, блокировок нет (пост-аудит)</option>
+  <option value="0.20" selected>P = 0.20 — Средний барьер: блокировка нестандартной операции + цифровое парное согласование</option>
+  <option value="0.30">P = 0.30 — Высокий барьер: автозаказ TOC, маршруты TMS, ручные корректировки 5–10%</option>
+  <option value="0.40">P = 0.40 — Максимальный барьер (цифровой экзоскелет): ТСД+WMS, ERP блокирует маржу ниже минимума</option>
+</select></div>
+<div class="form-group"><label>C (командная синергия 0.8–1.2)</label><input type="number" id="e_c" value="1.0" min="0.8" max="1.2" step="0.1"></div>
+<div class="form-group"><label>Km (волатильность 1.0–1.30)</label><input type="number" id="e_km" value="1.0" min="1" max="1.30" step="0.05"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>D (индекс достоверности прокторинга 0–1)</label><input type="number" id="e_d" value="1.0" min="0" max="1" step="0.01"></div>
+<div class="hint" id="e_d_hint" style="flex:1;min-width:180px;align-self:flex-end;"></div>
+</div>
+<div class="toggle"><input type="checkbox" id="e_veto"><label for="e_veto">ВЕТО СД (§7, Ksd = 0.10) — изоляция контура мотивации</label></div>
+<div class="toggle"><input type="checkbox" id="e_protV"><label for="e_protV">Замена на рынке труда невозможна → рекомендация Протокола В (§6)</label></div>
+<button class="btn btn-primary" onclick="calcExtended()">Рассчитать</button>
+<button class="btn btn-export no-print" onclick="exportExtended()">📄 Экспорт в PDF</button>
+<button class="btn btn-export no-print" onclick="exportExtendedExcel()">📊 Экспорт в Excel</button>
+<div id="e_result"></div>
+</div>
+
+<div class="tab-content" id="tab2">
+<div class="op-line">Симуляция Ткрит (§4–§5). X — базовая шкала §2.1. Дефолт соответствует верификации §5.2 (X=5, Ткрит=5).</div>
+<div class="admin-only-block">
+  <div class="form-row">
+    <div class="form-group"><label>ФИО сотрудника (админ)</label><input type="text" id="s_fio" placeholder="Иванов Иван Иванович"></div>
+    <div class="form-group"><label>Табельный номер (админ)</label><input type="text" id="s_tab" placeholder="12345"></div>
+  </div>
+  <button class="btn btn-secondary" onclick="loadSimFromJournal()">Загрузить должность, Q, L, M и дельты из журнала</button>
+  <div class="hint" id="s_load_hint"></div>
+</div>
+<div class="form-row" style="margin-top:18px;">
+<div class="form-group"><label>Должность</label><select id="s_pos" onchange="setXSim()">
+  <option value="1">Генеральный директор</option>
+  <option value="2">Коммерческий / Операционный директор</option>
+  <option value="3">Директор по продажам / Директор по закупкам</option>
+  <option value="4">Руководитель департамента / отдела</option>
+  <option value="5" selected>Руководитель группы продаж (РГП) / управляющий филиалом</option>
+  <option value="6">Ведущий КАМ / Категорийный менеджер</option>
+  <option value="7">jKAM / Супервайзер</option>
+  <option value="8">Проектный менеджер / Менеджер по продажам</option>
+  <option value="9">Региональный представитель</option>
+  <option value="10">Ассистент отдела продаж / Линейный оператор</option>
+</select></div>
+<div class="form-group"><label>X (амортизатор)</label><input type="text" id="s_x" readonly value="5" tabindex="-1"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>T0 (лет)</label><input type="number" id="s_t0" value="1" min="1"></div>
+<div class="form-group"><label>L0</label><input type="number" id="s_l0" value="0.30" min="0.01" max="1" step="0.01"></div>
+<div class="form-group"><label>Q0</label><input type="number" id="s_q0" value="70" min="1" max="100" step="1"></div>
+<div class="form-group"><label>M0</label><input type="number" id="s_m0" value="0.80" min="0.01" max="1" step="0.01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>ΔQ (устаревание/год)</label><input type="number" id="s_dq" value="3" step="0.5"></div>
+<div class="form-group"><label>ΔM (потеря зрячести/год)</label><input type="number" id="s_dm" value="0.10" step="0.01"></div>
+<div class="form-group"><label>ΔL (рост авторитаризма/год)</label><input type="number" id="s_dl" value="0.04" step="0.01"></div>
+</div>
+<div class="toggle"><input type="checkbox" id="s_protV"><label for="s_protV">Замена на рынке труда невозможна → рекомендация Протокола В (§6)</label></div>
+<button class="btn btn-primary" onclick="runSim()">Запустить симуляцию</button>
+<button class="btn btn-export no-print" onclick="exportSim()">📄 Экспорт в PDF</button>
+<button class="btn btn-export no-print" onclick="exportSimExcel()">📊 Экспорт в Excel</button>
+<div id="s_result"></div>
+<canvas id="sim_canvas" width="1000" height="300" style="display:none;background:#2e3142;border-radius:8px;margin-top:16px;"></canvas>
+</div>
+
+<div class="tab-content" id="tab4">
+<div class="op-line">Аттестация (§13–§14). Q — операционные знания. L — эмоциональный интеллект. M — финансовая зрячесть. Лимит: 20 минут на раздел. Доступна всем пользователям без входа. <strong>Включён прокторинг в реальном времени (включая Cosine Similarity клавиатурного почерка).</strong></div>
+<div id="reg-form" style="display:block;margin-bottom:16px;">
+  <div class="form-row">
+    <div class="form-group"><label>ФИО сотрудника</label><input type="text" id="a_fio" placeholder="Иванов Иван Иванович"></div>
+    <div class="form-group"><label>Табельный номер</label><input type="text" id="a_tab" placeholder="12345"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Отдел</label>
+      <select id="a_dept">
+        <option value="regional">Региональная структура</option>
+        <option value="sales">Отдел продаж</option>
+        <option value="logistics">Логистика</option>
+        <option value="procurement">Закупки</option>
+        <option value="finance">Финансы</option>
+        <option value="hr">HR</option>
+        <option value="it">IT</option>
+        <option value="other">Другое</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Стаж в должности (лет)</label><input type="number" id="a_t" value="1" min="1" step="1"></div>
+  </div>
+  <button class="btn btn-primary" onclick="startAssessment()">Начать аттестацию</button>
+  <div id="prev-info" style="font-size:12px;color:#7b8cff;margin-top:8px;"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Должность</label><select id="a_pos" onchange="updateGradeLabel()">
+  <option value="1">Генеральный директор</option>
+  <option value="2">Коммерческий / Операционный директор</option>
+  <option value="3">Директор по продажам / Директор по закупкам</option>
+  <option value="4">Руководитель департамента / отдела</option>
+  <option value="5">Руководитель группы продаж (РГП) / управляющий филиалом</option>
+  <option value="6">Ведущий КАМ / Категорийный менеджер</option>
+  <option value="7">jKAM / Супервайзер</option>
+  <option value="8">Проектный менеджер / Менеджер по продажам</option>
+  <option value="9">Региональный представитель</option>
+  <option value="10">Ассистент отдела продаж / Линейный оператор</option>
+</select></div>
+<div class="form-group"><label>Уровень сложности</label><input type="text" id="a_x" readonly tabindex="-1"></div>
+</div>
+<div id="test-ui" class="test-wrap" style="display:none;">
+<div class="bank-info" id="bank-info"></div>
+<div class="proctor-bar" id="proctor-bar">
+  <div class="pb-item">👁 Фокус вне окна: <span class="pb-val ok" id="pb-atime">0</span> раз</div>
+  <div class="pb-item">⌨ Подозрит. клавиши: <span class="pb-val ok" id="pb-akeys">0</span> раз</div>
+  <div class="pb-item">🧠 Клавиатурный почерк: <span class="pb-val ok" id="pb-keysim">—</span></div>
+  <div class="pb-item">⏱ Аномалии времени: <span class="pb-val ok" id="pb-atime-anom">0</span></div>
+  <div class="pb-item">D: <span class="pb-val ok" id="pb-d">1.00</span></div>
+  <div class="pb-item" id="pb-incidents-wrap" style="display:none;"><span class="pb-flag" id="pb-incidents">0 инцидентов</span></div>
+</div>
+<div class="test-progress"><div class="test-progress-fill" id="test-progress-fill"></div></div>
+<div class="test-meta"><span id="test-meta-text">—</span><span id="test-meta-pct">0%</span></div>
+<div class="section-timer" id="section-timer">
+  <span class="timer-label">⏱ Оставшееся время на раздел:</span>
+  <span class="timer-value" id="timer-value">20:00</span>
+</div>
+<div class="section-pills">
+<div class="sec-pill pending" data-sec="Q">Раздел 1 · Операционные знания (Q)</div>
+<div class="sec-pill pending" data-sec="L">Раздел 2 · Эмоциональный интеллект (L)</div>
+<div class="sec-pill pending" data-sec="M">Раздел 3 · Финансовая зрячесть (M)</div>
+</div>
+<div id="question-card" class="q-card"></div>
+<div class="test-nav">
+<button class="btn-nav" id="btn-back">← Назад</button>
+<button class="btn-nav primary" id="btn-next">Далее →</button>
+</div>
+<div class="kbd-hint">Горячие клавиши: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>, <kbd>Enter</kbd>, <kbd>Esc</kbd>, <kbd>←</kbd> <kbd>→</kbd></div>
+</div>
+<div id="results-section" class="results-section" style="display:none;">
+<h3>Результаты разделов</h3>
+<div id="result-q-row" class="result-row pending"><span class="r-label">Раздел 1. Операционные знания (Q)</span><span class="r-value" id="result-q-value">ожидание…</span></div>
+<div id="result-l-row" class="result-row pending"><span class="r-label">Раздел 2. Эмоциональный интеллект (L)</span><span class="r-value" id="result-l-value">ожидание…</span></div>
+<div id="result-m-row" class="result-row pending"><span class="r-label">Раздел 3. Финансовая зрячесть (M)</span><span class="r-value" id="result-m-value">ожидание…</span></div>
+</div>
+<div id="a_result" style="margin-top: 20px;"></div>
+<div class="new-attestation-wrap no-print">
+  <button type="button" class="btn btn-primary" id="btn-new-attestation" style="display:none;" onclick="resetAssessment()">🔄 Начать новую аттестацию</button>
+</div>
+</div>
+
+<div class="tab-content" id="tab3">
+<div class="op-line">Прокторинг (§14) и STI (§15.3).</div>
+<h3 style="color:#fff;margin-bottom:16px;">Прокторинг</h3>
+<div class="form-row">
+<div class="form-group"><label>Atime</label><input type="number" id="p_atime" value="0.05" min="0" max="1" step="0.01"></div>
+<div class="form-group"><label>Akeys</label><input type="number" id="p_akeys" value="0.03" min="0" max="1" step="0.01"></div>
+<div class="form-group"><label>Afocus</label><input type="number" id="p_afocus" value="0.02" min="0" max="1" step="0.01"></div>
+</div>
+<div class="form-row">
+<div class="form-group"><label>Q</label><input type="number" id="p_q" value="75" min="1" max="100" step="1"></div>
+<div class="form-group"><label>M</label><input type="number" id="p_m" value="0.70" min="0.01" max="1" step="0.01"></div>
+</div>
+<button class="btn btn-primary" onclick="calcProctoring()">Рассчитать прокторинг</button>
+<button class="btn btn-export no-print" onclick="exportProctorExcel()">📊 Экспорт в Excel</button>
+<div id="p_result"></div>
+<hr style="border-color:#4a4d5e;margin:24px 0;">
+<h3 style="color:#fff;margin-bottom:16px;">STI — премия (§15.3)</h3>
+<div class="form-row">
+<div class="form-group"><label>Nриск (%)</label><input type="number" id="sti_n" value="25" min="0" step="1"></div>
+<div class="form-group"><label>План (₽)</label><input type="number" id="sti_plan" value="100000" min="0" step="1000"></div>
+<div class="form-group"><label>Порог (%)</label><input type="number" id="sti_thresh" value="40" min="0" step="1"></div>
+</div>
+<div class="toggle"><input type="checkbox" id="sti_veto"><label for="sti_veto">ВЕТО СД (мораторий: Kkn = 1.00, исключение из Зелёной зоны)</label></div>
+<button class="btn btn-primary" onclick="calcSTI()">Рассчитать премию</button>
+<button class="btn btn-export no-print" onclick="exportSTI()">📄 Экспорт в PDF</button>
+<div id="sti_result"></div>
+</div>
+
+<div class="tab-content" id="tab8">
+<div class="op-line">Регламент межгенерационной передачи операционного контроля (§9). Чек-лист шагов 1–5, снижение порогов команды на 10% при риске саботажа.</div>
+<div class="theory-wrap">
+  <div class="theory-card" style="margin-bottom:18px;">
+    <div class="theory-card-icon">§9</div>
+    <h3>Алгоритм передачи власти</h3>
+    <p>Регламент определяет жёсткий порядок передачи операционной власти от уходящего лидера к преемнику: исключение саботажа, пресечение удаления данных («эффект выжженной земли»), защита Bus Factor.</p>
+  </div>
+  <ul class="checklist" id="succession-checklist">
+    <li data-step="1"><input type="checkbox"><span class="cl-num">1</span><span class="cl-text"><strong>Статус «Советник»:</strong> автоматический перевод уходящего топа с обнулением рычага X → 0. Назначение преемника.</span></li>
+    <li data-step="2"><input type="checkbox"><span class="cl-num">2</span><span class="cl-text"><strong>Бэкап за 12 часов:</strong> ИТ-служба выполняет полный бэкап почты, CRM, файлов и логов уходящего сотрудника.</span></li>
+    <li data-step="3"><input type="checkbox"><span class="cl-num">3</span><span class="cl-text"><strong>Сквозная инвентаризация:</strong> связанные запасы (Inventory) и дебиторская задолженность (DSO) подразделения на точную дату передачи дел.</span></li>
+    <li data-step="4"><input type="checkbox"><span class="cl-num">4</span><span class="cl-text"><strong>Менторинг 30 дней:</strong> совместная контролируемая работа, передача VIP-контактов и GR-капитала.</span></li>
+    <li data-step="5"><input type="checkbox"><span class="cl-num">5</span><span class="cl-text"><strong>Вывод в Экспертный совет:</strong> финальный вывод экс-руководителя без права доступа к операциям.</span></li>
+  </ul>
+  <div class="toggle" style="margin-top:16px;"><input type="checkbox" id="sabotage_risk"><label for="sabotage_risk">Зафиксирован риск группового саботажа лояльной старой команды</label></div>
+  <div id="sabotage_result" style="margin-top:12px;"></div>
+  <div class="theory-card" style="margin-top:20px;">
+    <h3 style="color:#7b8cff;">Нейтрализация рисков группового саботажа (§9.3)</h3>
+    <p style="margin-top:8px;">Если лояльная старая команда начинает скрытый саботаж, ИТ-система ТКУР автоматически:</p>
+    <ol style="margin:8px 0 0 18px;color:#b0b3c8;font-size:14px;line-height:1.7;">
+      <li>Снижает нормативные критические пороги риска для всей команды уходящего топа на <strong>10%</strong>.</li>
+      <li>Любое операционное нарушение со стороны линейного персонала карается немедленным переводом на <strong>Протокол А (HR-Карантин)</strong> без права апелляции.</li>
+    </ol>
+  </div>
+</div>
+</div>
+
+<div class="tab-content" id="tab9">
+<div class="op-line">План обеспечения непрерывности бизнеса (ВСР) и ИТ-безопасность (§16). Контур защиты от административного и ИТ-фрода, калибровка под макроэкономические шоки.</div>
+<div class="theory-wrap">
+  <div class="theory-card" style="margin-bottom:18px;">
+    <div class="theory-card-icon">§16.1</div>
+    <h3>Протокол защиты от административного и ИТ-фрода (изоляция ядра)</h3>
+  </div>
+  <ul class="checklist" id="vsp-checklist">
+    <li><input type="checkbox" checked><span class="cl-num">1</span><span class="cl-text"><strong>WORM-архитектура:</strong> мастер-таблицы результатов тестирования — режим Append-Only (жёсткий запрет UPDATE/DELETE на уровне СУБД).</span></li>
+    <li><input type="checkbox" checked><span class="cl-num">2</span><span class="cl-text"><strong>Криптографическое хеширование:</strong> каждая запись БД подписывается УКЭП Генерального директора и связывается в блокчейн-цепочку SHA-256.</span></li>
+    <li><input type="checkbox" checked><span class="cl-num">3</span><span class="cl-text"><strong>Внешний транзитный аудит логов:</strong> логи калькулятора транслируются по защищённому VPN-каналу на изолированный сервер независимой аудиторской компании.</span></li>
+  </ul>
+  <div class="theory-card" style="margin-top:20px;">
+    <div class="theory-card-icon">§16.2</div>
+    <h3>Динамическая калибровка под макроэкономические шоки</h3>
+    <p style="margin-top:8px;">В числитель расширенной формулы интегрируется коэффициент волатильности рынка Km. При наступлении кризиса СД имеет право утвердить повышение Km до уровня <strong>1.15…1.30</strong> на срок до <strong>90 календарных дней</strong>. Это расширяет границы зон допуска и даёт топ-менеджменту легитимное «окно маневра» для антикризисных сделок.</p>
+  </div>
+  <div class="form-row" style="margin-top:20px;">
+    <div class="form-group"><label>Текущий Km (1.0–1.30)</label><input type="number" id="km_value" value="1.0" min="1" max="1.30" step="0.05" oninput="updateKmState()"></div>
+    <div class="form-group"><label>Окончание окна маневра</label><input type="date" id="km_end_date" onchange="updateKmState()"></div>
+  </div>
+  <div id="km_state" style="margin-top:12px;"></div>
+</div>
+</div>
+
+<div class="tab-content" id="tab6">
+<div class="op-line">Цифровой след лидерства (§13). Расчёт коэффициента L по логам Jira/Битрикс24/ERP/CRM. База — L_тест из аттестации (если тест не пройден — 1.00). Диапазон L: 0.01…1.00. <strong>Субиндексы увеличивают L к 1.00 (авторитаризм).</strong> Доступно только администратору.</div>
+<div class="theory-wrap">
+  <div class="theory-card" style="margin-bottom:18px;">
+    <div class="theory-card-icon">L</div>
+    <h3>Формула расчёта коэффициента L</h3>
+    <p style="font-family:'Consolas',monospace;font-size:13px;color:#a5b1ff;background:#252735;padding:10px 12px;border-radius:6px;">L = min(1.00; max(0.01; L_тест + Кавтор × (Iадм + Iжестк + Iизол)))</p>
+    <p style="margin-top:10px;">Где <strong>L_тест</strong> — результат раздела L аттестации (EI-профиль), <strong>Кавтор = 0.15</strong>. Если тест L не пройден (ratio &lt; 0.50), используется <strong>L_тест = 1.00</strong>.</p>
+    <p style="margin-top:8px;font-size:12px;color:#9498ad;">Iадм, Iжестк, Iизол — объективные авторитарные отклонения по логам. Цифровой след может только <strong>увеличивать</strong> L относительно L_тест, но не выше 1.00.</p>
+    <p style="margin-top:8px;font-size:12px;color:#9498ad;">Зоны L: <span style="color:#4ade80;font-weight:600;">Зелёная 0.01–0.60</span> · <span style="color:#fbbf24;font-weight:600;">Жёлтая 0.60–0.80</span> · <span style="color:#f87171;font-weight:600;">Красная 0.80–1.00</span></p>
+  </div>
+  <div class="subindex-grid">
+    <div class="subindex-card">
+      <h4>Iадм — индекс административного давления</h4>
+      <div class="formula">Iадм = (Vдир / Vсоглас) × (1 + (Nпроср / Nвсего))</div>
+      <div class="sub-param"><label>Vдир — директивных указаний</label><input type="number" id="l_vdir" value="30" min="0" step="1"></div>
+      <div class="sub-param"><label>Vсоглас — согласованных решений</label><input type="number" id="l_vsogl" value="10" min="1" step="1"></div>
+      <div class="sub-param"><label>Nпроср — просроченных задач</label><input type="number" id="l_nprosr" value="5" min="0" step="1"></div>
+      <div class="sub-param"><label>Nвсего — всего задач</label><input type="number" id="l_nvsego" value="50" min="1" step="1"></div>
+      <div class="subindex-val" id="l_iadm_val">—</div>
+    </div>
+    <div class="subindex-card">
+      <h4>Iжестк — индекс жёсткости операционных решений</h4>
+      <div class="formula">Iжестк = (Rotмен / Rвсего) × (1 − P)</div>
+      <div class="sub-param"><label>Rotмен — отменённых решений подчинённых</label><input type="number" id="l_rotmen" value="5" min="0" step="1"></div>
+      <div class="sub-param"><label>Rвсего — всего решений</label><input type="number" id="l_rvsego" value="50" min="1" step="1"></div>
+      <div class="sub-param"><label>P — институциональный барьер (0–0.40)</label><input type="number" id="l_p" value="0.20" min="0" max="0.40" step="0.05"></div>
+      <div class="subindex-val" id="l_ijestk_val">—</div>
+    </div>
+    <div class="subindex-card">
+      <h4>Iизол — индекс коммуникационной изоляции</h4>
+      <div class="formula">Iизол = 1 − (Есмеж / Евнутр)</div>
+      <div class="sub-param"><label>Есмеж — смежных взаимодействий</label><input type="number" id="l_esmezh" value="20" min="0" step="1"></div>
+      <div class="sub-param"><label>Евнутр — внутренних взаимодействий</label><input type="number" id="l_evnutr" value="50" min="1" step="1"></div>
+      <div class="subindex-val" id="l_iizol_val">—</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="calcDigitalTrace()">Рассчитать L по цифровому следу</button>
+  <button class="btn btn-secondary" onclick="applyLToCalcs()">Применить L в базовый и расширенный расчёт</button>
+  <div id="l_result"></div>
+</div>
+</div>
+
+<div class="tab-content" id="tab7">
+<div class="op-line">Журнал аттестаций — доступен только администратору.</div>
+<div id="journal-body">
+  <div class="form-row">
+    <div class="form-group"><label>Фильтр по ФИО</label><input type="text" id="h_filter_fio" placeholder="Иванов" oninput="renderHistory()"></div>
+    <div class="form-group"><label>Фильтр по табельному</label><input type="text" id="h_filter_tab" placeholder="12345" oninput="renderHistory()"></div>
+    <div class="form-group"><label>Фильтр по отделу</label>
+      <select id="h_filter_dept" onchange="renderHistory()">
+        <option value="">Все отделы</option>
+        <option value="regional">Региональная структура</option>
+        <option value="sales">Отдел продаж</option>
+        <option value="logistics">Логистика</option>
+        <option value="procurement">Закупки</option>
+        <option value="finance">Финансы</option>
+        <option value="hr">HR</option>
+        <option value="it">IT</option>
+        <option value="other">Другое</option>
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-export no-print" onclick="exportHistoryPDF()">📄 Экспорт PDF</button>
+  <button class="btn btn-export no-print" onclick="exportHistoryExcel()">📊 Экспорт в Excel</button>
+  <button class="btn btn-export no-print" onclick="exportHistoryCSV()">📋 Экспорт в CSV</button>
+  <button class="btn btn-danger no-print" onclick="clearHistory()">Очистить журнал</button>
+  <div id="h_table_wrap" style="margin-top:16px;"></div>
+  <div class="wrong-registry">
+    <h3>📋 Реестр неправильных ответов</h3>
+    <div class="op-line" style="margin-bottom:14px;">Введите ФИО и табельный номер, чтобы увидеть реестр.</div>
+    <div class="form-row">
+      <div class="form-group"><label>ФИО сотрудника</label><input type="text" id="w_fio" placeholder="Иванов Иван Иванович"></div>
+      <div class="form-group"><label>Табельный номер</label><input type="text" id="w_tab" placeholder="12345"></div>
+    </div>
+    <button class="btn btn-primary" onclick="showWrongRegistry()">Показать реестр</button>
+    <button class="btn btn-export no-print" onclick="exportWrongRegistryExcel()">📊 Экспорт реестра в Excel</button>
+    <button class="btn btn-export no-print" onclick="exportWrongRegistryPDF()">📄 Экспорт реестра в PDF</button>
+    <div id="w_result" style="margin-top:16px;"></div>
+  </div>
+  <div class="theory-card" style="margin-top:24px;">
+    <h3 style="color:#7b8cff;">📊 Сводка по отделам</h3>
+    <div class="op-line" style="margin-top:8px;">Агрегация по базовой формуле: средний N, медиана, максимум, число в Красной/Жёлтой зонах.</div>
+    <div id="dept_aggregates"></div>
+  </div>
+</div>
+</div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+var API_URL = 'https://functions.yandexcloud.net/d4eivl4gv93kc55u7d5r';
+var TKUR_TOKEN = '';
+var TKUR_EMAIL = '';
+try {
+  TKUR_TOKEN = localStorage.getItem('tkur_token') || '';
+  TKUR_EMAIL = localStorage.getItem('tkur_email') || '';
+} catch (e) {}
+function apiCall(action, data){
+  return fetch(API_URL + '?action=' + encodeURIComponent(action), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data || {})
+  }).then(function(r){ return r.json(); });
+}
+</script>
+<script>
+
+
+
+/* =====================================================================
+   POS_MAP — ИСПРАВЛЕНО ПО §2.1 МЕТОДОЛОГИИ
+   ===================================================================== */
+var POS_MAP = {
+    "1":{grade:"director"}, "2":{grade:"director"}, "3":{grade:"director"},
+    "4":{grade:"manager"},  "5":{grade:"manager"},  "6":{grade:"manager"},
+    "7":{grade:"manager"},
+    "8":{grade:"line"},     // Проектный менеджер / Менеджер по продажам — X_баз=8 → линейный уровень
+    "9":{grade:"line"},     // Региональный представитель — X_баз=9 → линейный уровень
+    "10":{grade:"line"}
+};
+var SECTIONS = [
+    {key:'Q', short:'Q', title:'Операционные знания (Hard Skills)'},
+    {key:'L', short:'L', title:'Эмоциональный интеллект (эмпатия, лидерство)'},
+    {key:'M', short:'M', title:'Финансовая зрячесть (деньги и денежный поток)'}
+];
+var STORAGE_KEY = 'tkur_attempts_v2';
+var ADMIN_LOGIN = 'litvinov';
+var ADMIN_PASS  = '0902Io110987';
+var IS_ADMIN = false;
+var SESSION_QUESTIONS_PER_SECTION = 100;
+
+var TEST = {
+    sections: {Q:[], L:[], M:[]}, answers: {Q:[], L:[], M:[]},
+    secIdx: 0, qIdx: 0,
+    finished: {Q:false, L:false, M:false},
+    lastRevealed: {Q:null, L:null, M:null},
+    usedIds: {}, usedTexts: {},
+    totalQuestions: 0, locked: false, pendingIdx: null,
+    fio: '', tabNumber: '', dept: '', t: 1,
+    startedAt: null, finishedAt: null,
+    proctor: {Atime:0, Akeys:0, Afocus:0, D:1.00, events:[], focusLost:0, suspiciousKeys:0, timeAnomalies:0, lastQuestionTime:0, lastAnswerTime:0, keySim:null, keyProfile:[], refProfile:[], refCollected:false},
+    timerId: null, timerEnd: 0, timerRemaining: 1200, sectionTimeLimit: 1200,
+    wrongAnswers: [],
+    adaptiveCount: {Q:0, L:0, M:0}
+};
+
+var DIGITAL_TRACE = {L_base: 1.00, K_avtor: 0.15, Iadm: 0, Ijestk: 0, Iizol: 0, L_final: null, L_source: 'default'};
+
+function getTestL(){
+    var v = TEST && TEST.lastRevealed ? TEST.lastRevealed.L : null;
+    if (v === null || v === undefined || v === '') { DIGITAL_TRACE.L_source = 'default'; return DIGITAL_TRACE.L_base; }
+    var n = parseFloat(v);
+    if (isNaN(n)) { DIGITAL_TRACE.L_source = 'default'; return DIGITAL_TRACE.L_base; }
+    DIGITAL_TRACE.L_source = 'test';
+    return Math.min(1.00, Math.max(0.01, n));
+}
+function _0xTH(T){ if (T < 2) return 50; if (T <= 5) return 40; return 30; }
+function _0xZN(N, th){ if (N <= th) return 'green'; if (N <= th * 2) return 'yellow'; return 'red'; }
+function _0xZT(z){ if (z === 'green') return 'ЗЕЛЁНАЯ ЗОНА'; if (z === 'yellow') return 'ЖЁЛТАЯ ЗОНА'; return 'КРАСНАЯ ЗОНА'; }
+function _0xPRb(z){ if (z === 'green') return 'Риск в пределах нормы. Управленческий разрыв компенсирован.'; if (z === 'yellow') return 'Внимание: управленческий разрыв нарастает, требуется активация Протокола А.'; return 'Критично: управленческий разрыв ведёт к потере управляемости, требуется Протокол Б или В.'; }
+function computeFinalColor(T, N, threshold){ return _0xZN(N, threshold); }
+
+/* =====================================================================
+   §14.1 Cosine Similarity клавиатурного почерка
+   ===================================================================== */
+function collectKeyProfile(e){
+    if (!isTestActive()) return;
+    if (TEST.proctor.refCollected) return;
+    if (e.key.length !== 1) return;
+    var t = Date.now();
+    if (e.type === 'keydown'){
+        TEST.proctor.keyDownTime = t;
+    } else if (e.type === 'keyup' && TEST.proctor.keyDownTime){
+        var hold = t - TEST.proctor.keyDownTime;
+        var flight = TEST.proctor.lastKeyUpTime ? (TEST.proctor.keyDownTime - TEST.proctor.lastKeyUpTime) : 0;
+        TEST.proctor.keyProfile.push({key: e.key, hold: hold, flight: flight});
+        TEST.proctor.lastKeyUpTime = t;
+        TEST.proctor.keyDownTime = 0;
+        if (TEST.proctor.keyProfile.length >= 50 && !TEST.proctor.refCollected){
+            TEST.proctor.refProfile = TEST.proctor.keyProfile.slice(0, 50);
+            TEST.proctor.refCollected = true;
+            updateProctorBar();
+        }
+    }
+}
+function computeKeySimilarity(){
+    if (!TEST.proctor.refCollected || TEST.proctor.keyProfile.length < 10) return null;
+    var ref = TEST.proctor.refProfile;
+    var cur = TEST.proctor.keyProfile.slice(-50);
+    var dim = Math.min(ref.length, cur.length, 20);
+    if (dim < 5) return null;
+    var v1 = [], v2 = [];
+    for (var i = 0; i < dim; i++){ v1.push(ref[i].hold + ref[i].flight); v2.push(cur[i].hold + cur[i].flight); }
+    var dot = 0, n1 = 0, n2 = 0;
+    for (var j = 0; j < dim; j++){ dot += v1[j] * v2[j]; n1 += v1[j] * v1[j]; n2 += v2[j] * v2[j]; }
+    if (n1 === 0 || n2 === 0) return null;
+    return dot / (Math.sqrt(n1) * Math.sqrt(n2));
+}
+function evaluateKeySimilarity(){
+    var sim = computeKeySimilarity();
+    TEST.proctor.keySim = sim;
+    if (sim !== null && sim < 0.50){
+        if (!TEST.proctor.keyPenalty40Applied){
+            TEST.proctor.keyPenalty40Applied = true;
+            TEST.proctor.keyPenalty = (TEST.proctor.keyPenalty || 0) + 0.40;
+            pushProctorEvent('keysim', 'Cosine Similarity клавиатурного почерка = ' + sim.toFixed(2) + ' < 0.50 (возможна подмена лица)');
+            recalcProctorD();
+            showProctorWarn('Клавиатурный почерк', 'Сходство ' + sim.toFixed(2) + ' < 0.50. Штраф Akeys = 0.40 (идентификация сдачи теста другим лицом).');
+        }
+    }
+    updateProctorBar();
+}
+
+/* =====================================================================
+   ПРОКТОРИНГ
+   ===================================================================== */
+var PROCTOR_CFG = {
+    weightFastAnswer: 0.05,
+    weightSlowPause: 0.02,
+    weightFocus: 0.10,
+    weightKeySuspicious: 0.10,
+    weightCtrlC: 0.50,
+    weightKeySim: 0.40,
+    threshold: 0.80,
+    maxA: 1.00
+};
+
+function pushProctorEvent(type, detail){ TEST.proctor.events.push({ type: type, detail: detail, ts: new Date().toISOString() }); }
+function recalcProctorD(){
+    var p = TEST.proctor;
+    p.Atime = p.timePenalty || 0;
+    p.Akeys = p.keyPenalty || 0;
+    p.Afocus = p.focusPenalty || 0;
+    p.D = Math.max(0, 1 - (p.Atime + p.Akeys + p.Afocus));
+    updateProctorBar();
+    return p.D;
+}
+function updateProctorBar(){
+    var p = TEST.proctor;
+    var atimeEl = document.getElementById('pb-atime'); if (!atimeEl) return;
+    atimeEl.textContent = p.focusLost;
+    atimeEl.className = 'pb-val ' + (p.focusLost === 0 ? 'ok' : p.focusLost <= 2 ? 'warn' : 'bad');
+    var akeysEl = document.getElementById('pb-akeys');
+    akeysEl.textContent = p.suspiciousKeys;
+    akeysEl.className = 'pb-val ' + (p.suspiciousKeys === 0 ? 'ok' : p.suspiciousKeys <= 1 ? 'warn' : 'bad');
+    var keysimEl = document.getElementById('pb-keysim');
+    if (keysimEl){
+        if (p.keySim === null){ keysimEl.textContent = '—'; keysimEl.className = 'pb-val ok'; }
+        else { keysimEl.textContent = p.keySim.toFixed(2); keysimEl.className = 'pb-val ' + (p.keySim >= 0.80 ? 'ok' : p.keySim >= 0.50 ? 'warn' : 'bad'); }
+    }
+    var atimeAnomEl = document.getElementById('pb-atime-anom');
+    atimeAnomEl.textContent = p.timeAnomalies;
+    atimeAnomEl.className = 'pb-val ' + (p.timeAnomalies === 0 ? 'ok' : p.timeAnomalies <= 2 ? 'warn' : 'bad');
+    var dEl = document.getElementById('pb-d');
+    dEl.textContent = p.D.toFixed(2);
+    dEl.className = 'pb-val ' + (p.D >= 0.95 ? 'ok' : p.D >= 0.80 ? 'warn' : 'bad');
+    var incWrap = document.getElementById('pb-incidents-wrap'); var incEl = document.getElementById('pb-incidents');
+    var total = p.events.length;
+    if (total > 0){ incWrap.style.display = 'inline-block'; incEl.textContent = total + ' инцидент' + (total === 1 ? '' : (total >= 2 && total <= 4 ? 'а' : 'ов')); }
+    else { incWrap.style.display = 'none'; }
+}
+function showProctorWarn(title, msg){
+    var old = document.querySelector('.proctor-warn-overlay'); if (old) old.remove();
+    var el = document.createElement('div'); el.className = 'proctor-warn-overlay';
+    el.innerHTML = '<strong>⚠ ' + title + '</strong>' + msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ if (el.parentNode) el.remove(); }, 4000);
+}
+var PROCTOR_ATTACHED = false;
+function attachProctoring(){
+    if (PROCTOR_ATTACHED) return; PROCTOR_ATTACHED = true;
+    window.addEventListener('blur', function(){
+        if (!isTestActive()) return;
+        TEST.proctor.focusLost++;
+        TEST.proctor.focusPenalty = (TEST.proctor.focusPenalty || 0) + PROCTOR_CFG.weightFocus;
+        pushProctorEvent('blur', 'Потеря фокуса окна');
+        recalcProctorD();
+        showProctorWarn('Потеря фокуса', 'Зафиксирован уход с вкладки аттестации (+' + PROCTOR_CFG.weightFocus.toFixed(2) + ' к Afocus).');
+    });
+    document.addEventListener('visibilitychange', function(){
+        if (!isTestActive()) return;
+        if (document.hidden){
+            TEST.proctor.focusLost++;
+            TEST.proctor.focusPenalty = (TEST.proctor.focusPenalty || 0) + PROCTOR_CFG.weightFocus;
+            pushProctorEvent('visibility', 'Вкладка скрыта');
+            recalcProctorD();
+            showProctorWarn('Вкладка скрыта', 'Аттестация должна проходить на активной вкладке (+' + PROCTOR_CFG.weightFocus.toFixed(2) + ' к Afocus).');
+        }
+    });
+    document.addEventListener('keydown', function(e){
+        collectKeyProfile(e);
+        if (!isTestActive()) return;
+        var key = (e.key || '').toLowerCase(); var ctrl = e.ctrlKey || e.metaKey;
+        if (ctrl && key === 'c'){
+            TEST.proctor.keyPenalty = (TEST.proctor.keyPenalty || 0) + PROCTOR_CFG.weightCtrlC;
+            TEST.proctor.suspiciousKeys++;
+            pushProctorEvent('Ctrl+C', 'Копирование — сессия блокируется');
+            recalcProctorD();
+            showProctorWarn('Ctrl+C', 'Зафиксировано копирование — сессия аттестации блокируется (штраф 0.50).');
+            lockSession();
+            return;
+        }
+        var suspicious = false; var detail = '';
+        if (ctrl && (key === 'x' || key === 'a' || key === 's' || key === 'p' || key === 'u')){ suspicious = true; detail = 'Ctrl+' + key.toUpperCase(); }
+        if (ctrl && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')){ suspicious = true; detail = 'Ctrl+Shift+' + key.toUpperCase(); }
+        if (key === 'f12'){ suspicious = true; detail = 'F12'; }
+        if (key === 'printscreen'){ suspicious = true; detail = 'PrintScreen'; }
+        if (ctrl && key === 'insert'){ suspicious = true; detail = 'Ctrl+Insert'; }
+        if (suspicious){
+            TEST.proctor.suspiciousKeys++;
+            TEST.proctor.keyPenalty = (TEST.proctor.keyPenalty || 0) + PROCTOR_CFG.weightKeySuspicious;
+            pushProctorEvent('key', detail);
+            recalcProctorD();
+            showProctorWarn('Подозрительная комбинация', 'Зафиксировано: ' + detail + ' (+' + PROCTOR_CFG.weightKeySuspicious.toFixed(2) + ' к Akeys).');
+        }
+    }, true);
+    document.addEventListener('keyup', function(e){ collectKeyProfile(e); evaluateKeySimilarity(); }, true);
+    document.addEventListener('contextmenu', function(e){
+        if (!isTestActive()) return;
+        TEST.proctor.suspiciousKeys++;
+        TEST.proctor.keyPenalty = (TEST.proctor.keyPenalty || 0) + PROCTOR_CFG.weightKeySuspicious;
+        pushProctorEvent('contextmenu', 'Правый клик');
+        recalcProctorD();
+    });
+}
+function lockSession(){
+    TEST.locked = true;
+    var next = document.getElementById('btn-next'); if (next) next.disabled = true;
+    var back = document.getElementById('btn-back'); if (back) back.disabled = true;
+    document.querySelectorAll('.answer-card').forEach(function(c){ c.disabled = true; });
+    showProctorWarn('Сессия заблокирована', 'Ctrl+C зафиксирован. Дальнейшие ответы недоступны.');
+    setTimeout(function(){ finalizeSection(); }, 1200);
+}
+function isTestActive(){
+    var tab4 = document.getElementById('tab4'); var testUi = document.getElementById('test-ui');
+    return tab4 && tab4.classList.contains('active') && testUi && testUi.style.display !== 'none';
+}
+function proctorOnQuestionShown(){ TEST.proctor.lastQuestionTime = Date.now(); }
+function proctorOnAnswer(idx){
+    var now = Date.now(); var delta = now - TEST.proctor.lastQuestionTime;
+    if (delta < 1500){
+        TEST.proctor.timeAnomalies++;
+        TEST.proctor.timePenalty = (TEST.proctor.timePenalty || 0) + PROCTOR_CFG.weightFastAnswer;
+        pushProctorEvent('fast', 'Ответ за ' + Math.round(delta / 1000) + ' сек (+' + PROCTOR_CFG.weightFastAnswer.toFixed(2) + ')');
+        recalcProctorD();
+    }
+    if (delta > 180000){
+        TEST.proctor.timeAnomalies++;
+        TEST.proctor.timePenalty = (TEST.proctor.timePenalty || 0) + PROCTOR_CFG.weightSlowPause;
+        pushProctorEvent('slow', 'Пауза ' + Math.round(delta / 60000) + ' мин (+' + PROCTOR_CFG.weightSlowPause.toFixed(2) + ')');
+        recalcProctorD();
+    }
+    TEST.proctor.lastAnswerTime = now;
+}
+function resetProctor(){
+    TEST.proctor = {Atime:0, Akeys:0, Afocus:0, D:1.00, events:[], focusLost:0, suspiciousKeys:0, timeAnomalies:0, lastQuestionTime:0, lastAnswerTime:0, timePenalty:0, keyPenalty:0, focusPenalty:0, keySim:null, keyProfile:[], refProfile:[], refCollected:false, keyPenalty40Applied:false, lastKeyTime:0, keyDownTime:0, lastKeyUpTime:0};
+    PROCTOR_ATTACHED = false; updateProctorBar();
+}
+
+/* =====================================================================
+   ЦИФРОВОЙ СЛЕД L
+   ===================================================================== */
+function calcDigitalTrace(){
+    var L_base = getTestL(); var K_avtor = DIGITAL_TRACE.K_avtor;
+    var vdir = parseFloat(document.getElementById('l_vdir').value) || 0;
+    var vsogl = Math.max(1, parseFloat(document.getElementById('l_vsogl').value) || 1);
+    var nprosr = parseFloat(document.getElementById('l_nprosr').value) || 0;
+    var nvsego = Math.max(1, parseFloat(document.getElementById('l_nvsego').value) || 1);
+    var iadm_raw = (vdir / vsogl) * (1 + (nprosr / nvsego));
+    var iadm = iadm_raw > 2.5 ? 0.50 : iadm_raw;
+    var rotmen = parseFloat(document.getElementById('l_rotmen').value) || 0;
+    var rvsego = Math.max(1, parseFloat(document.getElementById('l_rvsego').value) || 1);
+    var p_l = parseFloat(document.getElementById('l_p').value) || 0;
+    var ratio_rot = rotmen / rvsego;
+    var ijestk_raw = ratio_rot * (1 - p_l);
+    var ijestk = ratio_rot > 0.15 ? 0.30 : ijestk_raw;
+    var esmezh = parseFloat(document.getElementById('l_esmezh').value) || 0;
+    var evnutr = Math.max(1, parseFloat(document.getElementById('l_evnutr').value) || 1);
+    var iizol = 1 - (esmezh / evnutr); if (iizol < 0) iizol = 0; if (iizol > 1) iizol = 1;
+    var L_raw = L_base + K_avtor * (iadm + ijestk + iizol);
+    var L_final = Math.min(1.00, Math.max(0.01, L_raw));
+    DIGITAL_TRACE.Iadm = iadm; DIGITAL_TRACE.Ijestk = ijestk; DIGITAL_TRACE.Iizol = iizol; DIGITAL_TRACE.L_final = L_final;
+    var elIadm = document.getElementById('l_iadm_val');
+    elIadm.textContent = 'Iадм = ' + iadm.toFixed(3) + (iadm_raw > 2.5 ? ' (штрафное +0.50)' : '');
+    elIadm.className = 'subindex-val ' + (iadm >= 0.50 ? 'bad' : iadm >= 0.25 ? 'warn' : 'ok');
+    var elIj = document.getElementById('l_ijestk_val');
+    elIj.textContent = 'Iжестк = ' + ijestk.toFixed(3) + (ratio_rot > 0.15 ? ' (штрафное +0.30)' : '');
+    elIj.className = 'subindex-val ' + (ijestk >= 0.30 ? 'bad' : ijestk >= 0.15 ? 'warn' : 'ok');
+    var elIz = document.getElementById('l_iizol_val');
+    elIz.textContent = 'Iизол = ' + iizol.toFixed(3);
+    elIz.className = 'subindex-val ' + (iizol >= 0.60 ? 'bad' : iizol >= 0.35 ? 'warn' : 'ok');
+    var L_class = L_final >= 0.80 ? 'red' : L_final >= 0.60 ? 'yellow' : 'green';
+    var L_zone_text = L_final >= 0.80 ? 'Высокий авторитаризм (Красная зона 0.80–1.00)' : L_final >= 0.60 ? 'Умеренный авторитаризм (Жёлтая зона 0.60–0.80)' : 'Управленческая гибкость (Зелёная зона 0.01–0.60)';
+    var srcLabel = DIGITAL_TRACE.L_source === 'test' ? 'из теста L' : 'дефолт 1.00 (тест L не пройден)';
+    var srcColor = DIGITAL_TRACE.L_source === 'test' ? '#4ade80' : '#fbbf24';
+    document.getElementById('l_result').innerHTML = '<div class="result result-' + L_class + '">L (итоговый) = ' + L_final.toFixed(2) + '<div class="result-details"><div><strong>L_тест = ' + L_base.toFixed(2) + '</strong> <span style="color:' + srcColor + ';">(' + srcLabel + ')</span></div><div>Кавтор = ' + K_avtor.toFixed(2) + ' · Сумма субиндексов: ' + (iadm + ijestk + iizol).toFixed(3) + '</div><div>Формула: L = min(1.00; max(0.01; L_тест=' + L_base.toFixed(2) + ' + ' + K_avtor.toFixed(2) + ' × ' + (iadm + ijestk + iizol).toFixed(3) + ')) = ' + L_final.toFixed(3) + '</div><div style="margin-top:8px;"><strong>Статус:</strong> ' + L_zone_text + '</div></div></div>';
+}
+function applyLToCalcs(){
+    if (DIGITAL_TRACE.L_final == null){ alert('Сначала рассчитайте L по цифровому следу.'); return; }
+    var L = DIGITAL_TRACE.L_final; if (isNaN(L)) { alert('Некорректное значение L.'); return; }
+    L = Math.min(1.00, Math.max(0.01, L));
+    document.getElementById('b_l').value = L.toFixed(2);
+    document.getElementById('e_l').value = L.toFixed(2);
+    document.getElementById('s_l0').value = L.toFixed(2);
+    var src = DIGITAL_TRACE.L_source === 'test' ? 'L_тест из аттестации' : 'дефолт 1.00 (тест L не пройден)';
+    alert('L = ' + L.toFixed(2) + ' (' + src + ' + субиндексы) применён в базовый, расширенный расчёт и симуляцию.');
+}
+function computeQeff(Q, M){ return Q * (1 + 0.2 * (M - 0.5)); }
+function computeQeffProct(Q, M, D){ return Q * D * (1 + 0.2 * (M * D - 0.5)); }
+function checkLTI(Xext, tcrit){ if (Xext >= 8 && tcrit !== null && tcrit < 1.0){ return { triggered: true, text: 'Приостановлен вестинг опционов...' }; } return { triggered: false, text: '' }; }
+
+/* =====================================================================
+   АДМИН
+   ===================================================================== */
+function showAdminLogin(){ document.getElementById('admin-login-modal').style.display = 'flex'; document.getElementById('admin-login').value = ''; document.getElementById('admin-pass').value = ''; document.getElementById('admin-login-err').textContent = ''; setTimeout(function(){ document.getElementById('admin-login').focus(); }, 100); }
+function hideAdminLogin(){ document.getElementById('admin-login-modal').style.display = 'none'; }
+function adminLogin(){
+    var login = (document.getElementById('admin-login').value || '').trim(); var pass = document.getElementById('admin-pass').value;
+    if (login === ADMIN_LOGIN && pass === ADMIN_PASS){ IS_ADMIN = true; document.body.classList.add('is-admin'); document.getElementById('admin-status').textContent = 'Режим: АДМИНИСТРАТОР'; document.getElementById('admin-status').style.color = '#4ade80'; document.getElementById('admin-login-btn').style.display = 'none'; hideAdminLogin(); renderHistory(); }
+    else { document.getElementById('admin-login-err').textContent = 'Неверный логин или пароль'; }
+}
+function adminLogout(){ IS_ADMIN = false; document.body.classList.remove('is-admin'); document.getElementById('admin-status').textContent = 'Режим: обычный пользователь'; document.getElementById('admin-status').style.color = '#9498ad'; document.getElementById('admin-login-btn').style.display = 'inline-block'; showTabById('tab-theory'); }
+document.addEventListener('keydown', function(e){ if (document.getElementById('admin-login-modal').style.display === 'flex'){ if (e.key === 'Enter'){ e.preventDefault(); adminLogin(); } if (e.key === 'Escape'){ hideAdminLogin(); } } });
+
+document.addEventListener('contextmenu', function(e){ var tab4 = document.getElementById('tab4'); if (tab4 && tab4.classList.contains('active')){ e.preventDefault(); return false; } });
+document.addEventListener('copy', function(e){ var tab4 = document.getElementById('tab4'); if (tab4 && tab4.classList.contains('active')){ e.preventDefault(); return false; } });
+document.addEventListener('cut', function(e){ var tab4 = document.getElementById('tab4'); if (tab4 && tab4.classList.contains('active')){ e.preventDefault(); return false; } });
+
+/* =====================================================================
+   ЖУРНАЛ
+   ===================================================================== */
+function loadHistory(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; } }
+function saveHistory(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+function findAttemptsByFioTab(fio, tab){ var list = loadHistory(), out = []; for (var i = 0; i < list.length; i++){ if (list[i].fio === fio && list[i].tabNumber === tab) out.push(list[i]); } return out; }
+function findPreviousAttempt(fio, tab){ var m = findAttemptsByFioTab(fio, tab); return m.length ? m[m.length - 1] : null; }
+function computeDeltas(prev, cur){ if (!prev) return {dQ: 0, dM: 0, dL: 0, hasPrev: false}; return { dQ: (prev.Q - cur.Q), dM: (prev.M - cur.M), dL: (cur.L - prev.L), hasPrev: true }; }
+function saveAttempt(){
+    if (!TEST.fio || !TEST.tabNumber) return;
+    var prev = findPreviousAttempt(TEST.fio, TEST.tabNumber);
+    function safeNum(v, fallback){ var n = parseFloat(v); return isNaN(n) ? fallback : n; }
+    var cur = { fio: TEST.fio, tabNumber: TEST.tabNumber, dept: TEST.dept || 'unknown', T: safeNum(TEST.t, 1), position: document.getElementById('a_pos').value, startedAt: TEST.startedAt, finishedAt: TEST.finishedAt || new Date().toISOString(), Q: safeNum(TEST.lastRevealed.Q, 1), L: safeNum(TEST.lastRevealed.L, 1.00), M: safeNum(TEST.lastRevealed.M, 0.70), proctor: {Atime:TEST.proctor.Atime, Akeys:TEST.proctor.Akeys, Afocus:TEST.proctor.Afocus, D:TEST.proctor.D, focusLost:TEST.proctor.focusLost, suspiciousKeys:TEST.proctor.suspiciousKeys, timeAnomalies:TEST.proctor.timeAnomalies, keySim: TEST.proctor.keySim, events: TEST.proctor.events.slice()}, wrongAnswers: TEST.wrongAnswers.slice() };
+    var d = computeDeltas(prev, cur); cur.dQ = d.dQ; cur.dM = d.dM; cur.dL = d.dL;
+    var list = loadHistory(); list.push(cur); saveHistory(list);
+  if (window.INVITE_CODE){
+    apiCall('submit_invited', {code: window.INVITE_CODE, data: cur})
+      .catch(function(e){ console.warn('Облако недоступно', e); });
+  } else if (window.TKUR_TOKEN){
+    apiCall('save_result', {token: window.TKUR_TOKEN, data: cur})
+      .catch(function(e){ console.warn('Облако недоступно', e); });
+  }
+}
+function _applyLatestToBasic(latest){ document.getElementById('b_q').value = latest.Q; document.getElementById('b_l').value = latest.L; document.getElementById('b_m').value = latest.M; if (latest.position){ var sel = document.getElementById('b_pos'); for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].value === latest.position){ sel.selectedIndex = i; setXBasic(); break; } } } }
+function _applyLatestToExtended(latest){ document.getElementById('e_q').value = latest.Q; document.getElementById('e_l').value = latest.L; document.getElementById('e_m').value = latest.M; if (latest.position){ var sel = document.getElementById('e_pos'); for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].value === latest.position){ sel.selectedIndex = i; setXExtended(); break; } } } }
+function _applyLatestToSim(latest){ document.getElementById('s_q0').value = latest.Q; document.getElementById('s_l0').value = latest.L; document.getElementById('s_m0').value = latest.M; if (latest.position){ var sel = document.getElementById('s_pos'); for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].value === latest.position){ sel.selectedIndex = i; setXSim(); break; } } } }
+function loadBasicFromJournal(){ if (!IS_ADMIN){ alert('Доступно только администратору.'); return; } var fio = (document.getElementById('b_fio').value || '').trim(); var tab = (document.getElementById('b_tab').value || '').trim(); var hint = document.getElementById('b_load_hint'); if (!fio || !tab){ hint.textContent = 'Укажите ФИО и табельный номер'; hint.style.color = '#fbbf24'; return; } var matched = findAttemptsByFioTab(fio, tab); if (!matched.length){ hint.textContent = 'Аттестации по этому сотруднику не найдены'; hint.style.color = '#fbbf24'; return; } var latest = matched[matched.length - 1]; _applyLatestToBasic(latest); hint.textContent = 'Загружено: Q=' + latest.Q + ', L=' + latest.L + ', M=' + latest.M; hint.style.color = '#4ade80'; calcBasic(); }
+function loadExtendedFromJournal(){ if (!IS_ADMIN){ alert('Доступно только администратору.'); return; } var fio = (document.getElementById('e_fio').value || '').trim(); var tab = (document.getElementById('e_tab').value || '').trim(); var hint = document.getElementById('e_load_hint'); if (!fio || !tab){ hint.textContent = 'Укажите ФИО и табельный номер'; hint.style.color = '#fbbf24'; return; } var matched = findAttemptsByFioTab(fio, tab); if (!matched.length){ hint.textContent = 'Аттестации по этому сотруднику не найдены'; hint.style.color = '#fbbf24'; return; } var latest = matched[matched.length - 1]; _applyLatestToExtended(latest); hint.textContent = 'Загружено: Q=' + latest.Q + ', L=' + latest.L + ', M=' + latest.M; hint.style.color = '#4ade80'; calcExtended(); }
+function loadSimFromJournal(){ if (!IS_ADMIN){ alert('Доступно только администратору.'); return; } var fio = (document.getElementById('s_fio').value || '').trim(); var tab = (document.getElementById('s_tab').value || '').trim(); var hint = document.getElementById('s_load_hint'); if (!fio || !tab){ hint.textContent = 'Укажите ФИО и табельный номер'; hint.style.color = '#fbbf24'; return; } var matched = findAttemptsByFioTab(fio, tab); if (!matched.length){ hint.textContent = 'Аттестации по этому сотруднику не найдены'; hint.style.color = '#fbbf24'; return; } var latest = matched[matched.length - 1]; var prev = matched.length > 1 ? matched[matched.length - 2] : null; _applyLatestToSim(latest); var dQEl = document.getElementById('s_dq'), dMEl = document.getElementById('s_dm'), dLEl = document.getElementById('s_dl'); if (prev){ var dQ = prev.Q - latest.Q, dM = prev.M - latest.M, dL = latest.L - prev.L; dQEl.value = dQ.toFixed(2); dMEl.value = dM.toFixed(3); dLEl.value = dL.toFixed(3); hint.textContent = 'Загружено. Дельты рассчитаны автоматически.'; hint.style.color = '#4ade80'; } else { dQEl.value = 0; dMEl.value = 0; dLEl.value = 0; hint.textContent = 'Загружено. Дельты не рассчитаны: только одна аттестация.'; hint.style.color = '#fbbf24'; } }
+
+/* =====================================================================
+   РОУТИНГ ВКЛАДОК ПО ID
+   ===================================================================== */
+var ADMIN_ONLY_TABS = { 'tab6': true, 'tab7': true };
+
+function showTabById(id){
+    var target = document.getElementById(id);
+    if (!target){ console.warn('showTabById: элемент #' + id + ' не найден'); return; }
+    if (ADMIN_ONLY_TABS[id] && !IS_ADMIN){ alert('Раздел доступен только администратору.'); return; }
+    document.querySelectorAll('.tab-content').forEach(function(c){ c.classList.toggle('active', c === target); });
+    document.querySelectorAll('.tab').forEach(function(t){
+        var onclick = t.getAttribute('onclick') || '';
+        t.classList.toggle('active', onclick.indexOf("'" + id + "'") !== -1);
+    });
+    if (id === 'tab4') updateGradeLabel();
+    if (id === 'tab6') calcDigitalTrace();
+    if (id === 'tab7' && IS_ADMIN){ renderHistory(); renderDeptAggregates(); }
+}
+
+/* Обёртка для обратной совместимости (старые вызовы showTab(N)) */
+function showTab(i){
+    var order = ['tab-theory','tab0','tab1','tab2','tab4','tab3','tab8','tab9','tab6','tab7'];
+    if (typeof i === 'number' && i >= 0 && i < order.length) showTabById(order[i]);
+}
+
+function updateGradeLabel(){ var posEl = document.getElementById('a_pos'); var profile = POS_MAP[posEl.value] || {grade:'manager'}; var lbl = profile.grade === 'director' ? 'Топ-менеджмент (высокая сложность)' : profile.grade === 'manager' ? 'Средний менеджмент (средняя сложность)' : 'Линейный уровень (базовая сложность)'; document.getElementById('a_x').value = lbl; }
+function startSectionTimer(){ stopSectionTimer(); TEST.timerEnd = Date.now() + TEST.sectionTimeLimit * 1000; TEST.timerRemaining = TEST.sectionTimeLimit; updateTimerDisplay(); TEST.timerId = setInterval(tickTimer, 500); }
+function stopSectionTimer(){ if (TEST.timerId){ clearInterval(TEST.timerId); TEST.timerId = null; } }
+function tickTimer(){ var remaining = Math.max(0, Math.floor((TEST.timerEnd - Date.now()) / 1000)); TEST.timerRemaining = remaining; updateTimerDisplay(); if (remaining <= 0){ stopSectionTimer(); onSectionTimeout(); } }
+function updateTimerDisplay(){ var el = document.getElementById('timer-value'); if (!el) return; var s = TEST.timerRemaining == null ? TEST.sectionTimeLimit : TEST.timerRemaining; var m = Math.floor(s / 60), sec = s % 60; el.textContent = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec; el.classList.remove('warn','danger'); if (s <= 60) el.classList.add('danger'); else if (s <= 180) el.classList.add('warn'); }
+function onSectionTimeout(){ var sec = SECTIONS[TEST.secIdx]; var questions = TEST.sections[sec.key]; var answered = 0; for (var i = 0; i < TEST.answers[sec.key].length; i++){ if (TEST.answers[sec.key][i] !== null) answered++; } showTimeoutModal(sec, answered, questions.length, function(){ finalizeSection(); }); }
+function getBank(param){ if (param === 'Q') return Q_BANK; if (param === 'L') return L_BANK; if (param === 'M') return M_BANK; return []; }
+function shuffleOptions(q){
+    var pairs = q.options.map(function(opt, i){ return {text: opt, correct: (i === q.correct_answer)}; });
+    for (var i = pairs.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pairs[i]; pairs[i] = pairs[j]; pairs[j] = t; }
+    var correctIdx = -1; for (var k = 0; k < pairs.length; k++){ if (pairs[k].correct){ correctIdx = k; break; } }
+    if (correctIdx >= 0 && pairs.length > 1){ var lens = pairs.map(function(p){ return p.text.length; }); var maxLen = Math.max.apply(null, lens); var minLen = Math.min.apply(null, lens); if (lens[correctIdx] === maxLen && maxLen !== minLen){ var minIdx = lens.indexOf(minLen); var tmp = pairs[correctIdx]; pairs[correctIdx] = pairs[minIdx]; pairs[minIdx] = tmp; } }
+    var newOptions = pairs.map(function(p){ return p.text; }); var newCorrect = 0; for (var m = 0; m < pairs.length; m++){ if (pairs[m].correct){ newCorrect = m; break; } }
+    return {id:q.id, parameter:q.parameter, grade:q.grade, question:q.question, options:newOptions, correct_answer:newCorrect, weight:q.weight};
+}
+function buildSection(param, grade, count){
+    var bank = getBank(param);
+    var primary = bank.filter(function(q){ var key = normalizeText(q.question); return q.grade === grade && !TEST.usedIds[q.id] && !TEST.usedTexts[key]; });
+    var secondary = bank.filter(function(q){ var key = normalizeText(q.question); return q.grade !== grade && !TEST.usedIds[q.id] && !TEST.usedTexts[key]; });
+    function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    shuffle(primary); shuffle(secondary);
+    var pool = primary.concat(secondary); var out = [], localSeen = {}, ownCount = 0, adaptedCount = 0;
+    for (var m = 0; m < pool.length && out.length < count; m++){ var q = pool[m]; var key = normalizeText(q.question); if (localSeen[key] || TEST.usedTexts[key]) continue; localSeen[key] = true; var s = shuffleOptions(q); s.id = q.id + '-s' + out.length; if (q.grade === grade) ownCount++; else adaptedCount++; out.push(s); TEST.usedIds[q.id] = true; TEST.usedTexts[key] = true; }
+    if (param === 'Q' || param === 'L' || param === 'M'){ TEST.adaptiveCount[param] = adaptedCount; console.log('ТКУР: раздел ' + param + ' (' + grade + '): своих=' + ownCount + ', адаптированных=' + adaptedCount + ', всего=' + out.length); }
+    return out;
+}
+function startAssessment(){
+    stopSectionTimer();
+    var fio = (document.getElementById('a_fio').value || '').trim(); var tab = (document.getElementById('a_tab').value || '').trim(); var dept = (document.getElementById('a_dept').value || '').trim(); var t = parseFloat(document.getElementById('a_t').value) || 1;
+    if (!fio || !tab){ alert('Укажите ФИО и табельный номер.'); return; }
+    TEST.fio = fio; TEST.tabNumber = tab; TEST.dept = dept; TEST.t = t;
+    TEST.startedAt = new Date().toISOString(); TEST.wrongAnswers = [];
+    resetProctor(); attachProctoring();
+    var prev = findPreviousAttempt(fio, tab); var info = document.getElementById('prev-info');
+    if (prev) info.textContent = 'Найдена предыдущая аттестация от ' + new Date(prev.finishedAt).toLocaleDateString() + ': Q=' + prev.Q + ', L=' + prev.L + ', M=' + prev.M;
+    else info.textContent = 'Предыдущих аттестаций по этому сотруднику не найдено.';
+    document.getElementById('reg-form').style.display = 'none'; document.getElementById('btn-new-attestation').style.display = 'none';
+    initAssessment();
+}
+function initAssessment(){
+    updateGradeLabel(); var profile = POS_MAP[document.getElementById('a_pos').value] || {grade:'manager'};
+    TEST.usedIds = {}; TEST.usedTexts = {};
+    TEST.sections.Q = buildSection('Q', profile.grade, SESSION_QUESTIONS_PER_SECTION);
+    TEST.sections.L = buildSection('L', profile.grade, SESSION_QUESTIONS_PER_SECTION);
+    TEST.sections.M = buildSection('M', profile.grade, SESSION_QUESTIONS_PER_SECTION);
+    TEST.answers = { Q: new Array(TEST.sections.Q.length).fill(null), L: new Array(TEST.sections.L.length).fill(null), M: new Array(TEST.sections.M.length).fill(null) };
+    TEST.secIdx = 0; TEST.qIdx = 0; TEST.pendingIdx = null;
+    TEST.finished = {Q:false, L:false, M:false}; TEST.lastRevealed = {Q:null, L:null, M:null};
+    TEST.totalQuestions = TEST.sections.Q.length + TEST.sections.L.length + TEST.sections.M.length;
+    TEST.locked = false;
+    document.getElementById('bank-info').textContent = 'В сессии: Q ' + TEST.sections.Q.length + ' · L ' + TEST.sections.L.length + ' · M ' + TEST.sections.M.length + ' — всего ' + TEST.totalQuestions + ' уникальных вопросов. Общий банк: Q=' + Q_BANK.length + ', L=' + L_BANK.length + ', M=' + M_BANK.length + '.';
+    resetResultsSection(); document.getElementById('results-section').style.display = 'block'; document.getElementById('test-ui').style.display = 'block'; document.getElementById('a_result').innerHTML = '';
+    updateProctorBar();
+    if (TEST.totalQuestions === 0){ document.getElementById('test-ui').style.display = 'none'; document.getElementById('a_result').innerHTML = '<div class="result result-yellow">Нет вопросов.</div>'; return; }
+    startSectionTimer(); renderTest();
+}
+function resetResultsSection(){ ['q','l','m'].forEach(function(p){ var row = document.getElementById('result-' + p + '-row'); var val = document.getElementById('result-' + p + '-value'); if (row){ row.classList.remove('done','annulled'); row.classList.add('pending'); } if (val){ val.textContent = 'ожидание…'; } }); }
+function renderTest(){
+    var sec = SECTIONS[TEST.secIdx]; var qKey = sec.key; var questions = TEST.sections[qKey]; var q = questions[TEST.qIdx]; var selected = TEST.answers[qKey][TEST.qIdx];
+    TEST.locked = false; TEST.pendingIdx = null;
+    var passedPrev = 0; for (var i = 0; i < TEST.secIdx; i++) passedPrev += TEST.sections[SECTIONS[i].key].length;
+    var overall = passedPrev + TEST.qIdx + 1; var pct = (overall / TEST.totalQuestions) * 100;
+    document.getElementById('test-progress-fill').style.width = pct + '%';
+    document.getElementById('test-meta-text').textContent = 'Раздел ' + sec.short + ' · Вопрос ' + (TEST.qIdx+1) + ' из ' + questions.length;
+    document.getElementById('test-meta-pct').textContent = 'Всего: ' + overall + ' из ' + TEST.totalQuestions + ' · ' + Math.round(pct) + '%';
+    renderSectionPills(); updateTimerDisplay(); updateProctorBar();
+    var card = document.getElementById('question-card'); var answersHtml = '';
+    q.options.forEach(function(opt, i){ var cls = 'answer-card' + (selected === i ? ' selected' : ''); answersHtml += '<button type="button" class="' + cls + '" data-idx="' + i + '"><span class="num">' + (i+1) + '</span><span>' + escapeHtml(opt) + '</span></button>'; });
+    card.innerHTML = '<div class="q-num">Раздел ' + sec.short + ' · ' + escapeHtml(sec.title) + '</div>' + '<div class="q-text">' + escapeHtml(q.question) + '</div>' + '<div class="answers">' + answersHtml + '</div>';
+    card.querySelectorAll('.answer-card').forEach(function(btn){ btn.addEventListener('click', function(){ selectAnswer(parseInt(this.dataset.idx, 10)); }); });
+    var backBtn = document.getElementById('btn-back'); var nextBtn = document.getElementById('btn-next');
+    backBtn.disabled = (TEST.qIdx === 0); backBtn.onclick = prevQuestion;
+    var isLast = (TEST.qIdx === questions.length - 1); nextBtn.textContent = isLast ? 'Завершить раздел' : 'Далее →';
+    nextBtn.disabled = (selected === null); nextBtn.onclick = nextQuestion;
+    if (selected !== null){ document.querySelectorAll('.answer-card').forEach(function(c){ c.disabled = true; }); document.getElementById('btn-next').disabled = false; }
+    proctorOnQuestionShown();
+}
+function renderSectionPills(){ document.querySelectorAll('.sec-pill').forEach(function(pill, i){ pill.classList.remove('active','done','pending'); var key = SECTIONS[i].key; if (TEST.finished[key]) pill.classList.add('done'); else if (i === TEST.secIdx) pill.classList.add('active'); else pill.classList.add('pending'); }); }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function selectAnswer(idx){
+    if (TEST.locked) return;
+    var sec = SECTIONS[TEST.secIdx]; if (TEST.answers[sec.key][TEST.qIdx] !== null) return;
+    showConfirmModal(idx, function(confirmed){
+        if (!confirmed) return;
+        var q = TEST.sections[sec.key][TEST.qIdx]; var isCorrect = (idx === q.correct_answer);
+        TEST.answers[sec.key][TEST.qIdx] = idx; TEST.locked = true;
+        proctorOnAnswer(idx);
+        var cards = document.querySelectorAll('.answer-card'); cards.forEach(function(c){ c.classList.remove('selected'); c.disabled = true; });
+        var chosen = cards[idx]; chosen.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
+        if (!isCorrect){ var correctCard = cards[q.correct_answer]; if (correctCard) correctCard.classList.add('flash-correct'); TEST.wrongAnswers.push({section: sec.key, sectionTitle: sec.title, question: q.question, chosen: q.options[idx], correct: q.options[q.correct_answer]}); }
+        document.getElementById('btn-next').disabled = false;
+        var lastIdx = TEST.sections[sec.key].length - 1; var isLast = (TEST.qIdx === lastIdx);
+        var capQ = TEST.qIdx, capS = TEST.secIdx;
+        setTimeout(function(){ if (TEST.qIdx !== capQ || TEST.secIdx !== capS) return; if (!isLast){ TEST.qIdx++; renderTest(); } else { finalizeSection(); } }, 950);
+    });
+}
+function showConfirmModal(idx, callback){
+    var sec = SECTIONS[TEST.secIdx]; var q = TEST.sections[sec.key][TEST.qIdx]; var optText = q.options[idx];
+    var overlay = document.createElement('div'); overlay.className = 'confirm-overlay';
+    overlay.innerHTML = '<div class="confirm-box"><div class="confirm-icon">?</div><div class="confirm-title">Вы уверены в ответе?</div><div class="confirm-subtitle">После подтверждения изменить ответ будет нельзя.</div><div class="confirm-body"><span class="confirm-num">' + (idx + 1) + '</span><span class="confirm-text">' + escapeHtml(optText) + '</span></div><div class="confirm-actions"><button type="button" class="btn-nav" data-act="cancel">Нет, изменить</button><button type="button" class="btn-nav primary" data-act="confirm">Да, подтвердить</button></div></div>';
+    document.body.appendChild(overlay);
+    function close(){ overlay.remove(); document.removeEventListener('keydown', onKey, true); }
+    overlay.querySelector('[data-act="cancel"]').addEventListener('click', function(){ close(); callback(false); });
+    overlay.querySelector('[data-act="confirm"]').addEventListener('click', function(){ close(); callback(true); });
+    overlay.addEventListener('click', function(e){ if (e.target === overlay){ close(); callback(false); } });
+    function onKey(e){ if (e.key === 'Enter'){ e.preventDefault(); close(); callback(true); } if (e.key === 'Escape'){ close(); callback(false); } }
+    document.addEventListener('keydown', onKey, true);
+    setTimeout(function(){ overlay.querySelector('[data-act="confirm"]').focus(); }, 30);
+}
+function showTimeoutModal(sec, answered, total, onClose){
+    var overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+    overlay.innerHTML = '<div class="confirm-box">' +
+        '<div class="confirm-icon">⏱</div>' +
+        '<div class="confirm-title">Время на раздел ' + sec.short + ' истекло</div>' +
+        '<div class="confirm-subtitle">Отвечено: ' + answered + ' из ' + total + '. Раздел будет завершён автоматически.</div>' +
+        '<div class="confirm-actions">' +
+        '<button type="button" class="btn-nav primary" data-act="ok">Понятно</button>' +
+        '</div></div>';
+    document.body.appendChild(overlay);
+    function close(){ overlay.remove(); onClose(); }
+    overlay.querySelector('[data-act="ok"]').addEventListener('click', close);
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
+    document.addEventListener('keydown', function onKey(e){
+        if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); document.removeEventListener('keydown', onKey, true); close(); }
+    }, true);
+}
+function nextQuestion(){ if (TEST.locked) return; var sec = SECTIONS[TEST.secIdx]; if (TEST.answers[sec.key][TEST.qIdx] === null) return; var lastIdx = TEST.sections[sec.key].length - 1; if (TEST.qIdx < lastIdx){ TEST.qIdx++; renderTest(); } else finalizeSection(); }
+function prevQuestion(){ if (TEST.qIdx > 0){ TEST.qIdx--; renderTest(); } }
+function finalizeSection(){
+    var sec = SECTIONS[TEST.secIdx]; var questions = TEST.sections[sec.key]; var answers = TEST.answers[sec.key]; var correct = 0;
+    for (var i = 0; i < questions.length; i++){ if (answers[i] === questions[i].correct_answer) correct++; }
+    TEST.finished[sec.key] = true; var ratio = questions.length > 0 ? correct / questions.length : 0;
+    revealParamResult(sec.key, ratio);
+    if (TEST.secIdx < SECTIONS.length - 1){ TEST.secIdx++; TEST.qIdx = 0; startSectionTimer(); renderTest(); } else { stopSectionTimer(); showFinal(); }
+}
+function revealParamResult(param, ratio){
+    var value, display, annulled = false; var D = TEST.proctor.D;
+    if (param === 'Q'){
+        if (D < PROCTOR_CFG.threshold){ value = 1; annulled = true; }
+        else { value = Math.max(1, Math.round(ratio * 100)); }
+        display = String(value);
+        document.getElementById('b_q').value = display; document.getElementById('e_q').value = display; document.getElementById('s_q0').value = value;
+        var rq = document.getElementById('result-q-row'); rq.classList.remove('pending'); rq.classList.toggle('done', !annulled); rq.classList.toggle('annulled', annulled);
+        document.getElementById('result-q-value').textContent = display + (annulled ? ' (аннулировано прокторингом)' : '');
+    } else if (param === 'L'){
+        var L_test;
+        if (ratio < 0.50){ L_test = 1.00; }
+        else {
+            if (DIGITAL_TRACE.L_final != null){ L_test = DIGITAL_TRACE.L_final; }
+            else {
+                L_test = Math.max(0.01, Math.min(1.00, 1.00 - ratio * 0.99));
+                var L_raw = L_test + DIGITAL_TRACE.K_avtor * (DIGITAL_TRACE.Iadm + DIGITAL_TRACE.Ijestk + DIGITAL_TRACE.Iizol);
+                L_test = Math.min(1.00, Math.max(0.01, L_raw));
+            }
+        }
+        value = L_test; display = value.toFixed(2);
+        document.getElementById('b_l').value = display; document.getElementById('e_l').value = display; document.getElementById('s_l0').value = display;
+        var rl = document.getElementById('result-l-row'); rl.classList.remove('pending'); rl.classList.add('done');
+        document.getElementById('result-l-value').textContent = display + (ratio < 0.50 ? ' (тест не пройден → L_test=1.00)' : ' (по тесту L)');
+    } else if (param === 'M'){
+        if (D < PROCTOR_CFG.threshold){ value = 0.01; annulled = true; }
+        else { value = 0.01 + ratio * 0.99; }
+        display = value.toFixed(2);
+        document.getElementById('b_m').value = display; document.getElementById('e_m').value = display; document.getElementById('s_m0').value = display;
+        var rm = document.getElementById('result-m-row'); rm.classList.remove('pending'); rm.classList.toggle('done', !annulled); rm.classList.toggle('annulled', annulled);
+        document.getElementById('result-m-value').textContent = display + (annulled ? ' (аннулировано прокторингом)' : '');
+    }
+    TEST.lastRevealed[param] = display;
+}
+function determineProtocol(zone, replacementImpossible){
+    if (zone === 'green') return {code: 'НОРМА', title: 'Зелёная зона — управленческий разрыв компенсирован', text: 'Решения сотрудника безопасны, компетенции полностью соответствуют масштабу власти.'};
+    if (zone === 'yellow') return {code: 'ПРОТОКОЛ А', title: 'Протокол А — «HR-Карантин»', text: 'Индекс риска в Жёлтой зоне — управленческий разрыв нарастает. Запускается «HR-Карантин» на 90 дней. Оформляется как применение ЛНА о разграничении прав доступа в ИТ-системах (НЕ по ст. 74 ТК РФ). Одновременно — приказ о профобучении и ученический договор по ст. 198 ТК РФ. В ERP-контуре: блокировка ручных скидок, отгрузки должникам с DSO, заказов поставщикам сверх норматива, списания ТМЦ и ручного изменения маршрутов TMS.'};
+    if (replacementImpossible) return {code: 'ПРОТОКОЛ В', title: 'Протокол В — усиление институционального барьера', text: 'Индекс риска в Красной зоне, но замена на рынке труда невозможна. В ERP/BI-системах включаются автоматические алгоритмические блокировки, полностью забирающие у человека право на субъективную ошибку.'};
+    return {code: 'ПРОТОКОЛ Б', title: 'Протокол Б — нелинейная карьерная ротация', text: 'Индекс риска в Красной зоне — позиция объявляется точкой системного излома. Запускается нелинейная карьерная ротация или институциональные блокировки (Протокол В). Юридическое оформление: заседание аттестационной комиссии (с участием профсоюза), письменное предложение всех вакантных должностей, соответствующих реальному уровню квалификации (ч. 3 ст. 81 ТК РФ), включая позицию Главного стратегического эксперта; приказ об увольнении/переводе — только после письменного отказа сотрудника от всех вакансий (п. 3 ч. 1 ст. 81 ТК РФ).'};
+}
+function protocolClass(code){ if (code === 'ПРОТОКОЛ А') return 'protocol-yellow'; if (code === 'ПРОТОКОЛ Б' || code === 'ПРОТОКОЛ В') return 'protocol-red'; return 'protocol-green'; }
+function buildProtocolBlock(zone, replacementImpossible){ var p = determineProtocol(zone, replacementImpossible); return '<div class="protocol-box ' + protocolClass(p.code) + '"><h4>' + p.code + ' — ' + p.title + '</h4><div>' + p.text + '</div></div>'; }
+function buildLTIBlock(Xext, tcrit){ var lti = checkLTI(Xext, tcrit); if (!lti.triggered) return ''; return '<div class="lti-box"><h4>⚠️ Clawback Regulation (Раздел 15.4)</h4><div>' + lti.text + '</div></div>'; }
+function computeTcritForProfile(X, T0, L0, Q0, M0, dQ, dM, dL, years){ var T = T0, L = L0, Q = Q0, M = M0, tcrit = null; for (var y = 0; y <= years; y++){ var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); if (tcrit === null && N >= th) tcrit = y; T = T + 1; L = Math.min(1.0, L + dL); Q = Math.max(1, Math.min(100, Q - dQ)); M = Math.max(0.01, Math.min(1.0, M - dM)); } return tcrit; }
+function pluralYears(n){ var a = n % 10, b = Math.floor(n / 10) % 10; if (b === 1) return 'лет'; if (a === 1) return 'год'; if (a >= 2 && a <= 4) return 'года'; return 'лет'; }
+function buildFinalSummary(){
+    var fio = TEST.fio || '—'; var tab = TEST.tabNumber || '—';
+    var Q = parseFloat(TEST.lastRevealed.Q) || 1; var L = parseFloat(TEST.lastRevealed.L) || 1.00; var M = parseFloat(TEST.lastRevealed.M) || 0.70;
+    var T = parseFloat(document.getElementById('b_t').value) || 3; var Xb = parseInt(document.getElementById('b_pos').value, 10) || 1; var Xe = parseInt(document.getElementById('e_pos').value, 10) || 1;
+    var P = parseFloat(document.getElementById('e_p').value) || 0; var C = parseFloat(document.getElementById('e_c').value) || 1; var Km = parseFloat(document.getElementById('e_km').value) || 1; var Dval = TEST.proctor.D;
+    var veto = document.getElementById('e_veto').checked; var Ksd = veto ? 0.10 : 1.0;
+    var protV = document.getElementById('e_protV').checked;
+    var Nb = (Xb * T * L) / (Q * M) * 100; var thB = _0xTH(T); var zB = computeFinalColor(T, Nb, thB);
+    var Qeff = computeQeff(Q, M);
+    var Ne = (Xe * T * L * (1 - P) * C * Km * Ksd) / Qeff * 100; var thE = _0xTH(T); var zE = computeFinalColor(T, Ne, thE);
+    var QeffProct = computeQeffProct(Q, M, Dval);
+    var Xs = parseInt(document.getElementById('s_pos').value, 10) || 1; var T0 = parseFloat(document.getElementById('s_t0').value) || 1; var L0 = parseFloat(document.getElementById('s_l0').value) || 0.30; var Q0 = parseFloat(document.getElementById('s_q0').value) || 70; var M0 = parseFloat(document.getElementById('s_m0').value) || 0.80; var dQ = parseFloat(document.getElementById('s_dq').value) || 0; var dM = parseFloat(document.getElementById('s_dm').value) || 0; var dL = parseFloat(document.getElementById('s_dl').value) || 0;
+    var tcrit = computeTcritForProfile(Xs, T0, L0, Q0, M0, dQ, dM, dL, 10); var zTcrit; if (tcrit === null) zTcrit = 'green'; else if (tcrit < 2) zTcrit = 'red'; else if (tcrit <= 5) zTcrit = 'yellow'; else zTcrit = 'green';
+    var tcritLabel = (tcrit === null) ? 'Ткрит > 10 лет (за горизонтом симуляции)' : 'Ткрит = ' + tcrit + ' ' + pluralYears(tcrit);
+    var vetoNote = veto ? '<div style="color:#fbbf24;margin-top:6px;">ВЕТО СД активировано (Ksd = 0.10). N_операц. = ' + Ne.toFixed(2) + '%, N_визуал. = ' + (Ne * 0.10).toFixed(2) + '%.</div>' : '';
+    var ltiBlock = buildLTIBlock(Xe, tcrit);
+    var gradeBlock = renderGradeBlock(M, Q, 'Грейдинг (п. 15.2 методологии)');
+    var proctorStatus = Dval >= PROCTOR_CFG.threshold ? 'OK' : 'АННУЛИРОВАНО';
+    var proctorColor = Dval >= PROCTOR_CFG.threshold ? '#4ade80' : '#f87171';
+    var annulMsg = (TEST.proctor.D < PROCTOR_CFG.threshold) ? '<div style="color:#f87171;margin-top:8px;">Сессия аннулирована: D = ' + TEST.proctor.D.toFixed(2) + ' &lt; ' + PROCTOR_CFG.threshold.toFixed(2) + ', в знаменатель принудительно подставлены Q=1, M=0.01 (по §14).</div>' : '';
+    return '<div class="final-block"><h3>📋 Итоговый отчёт по аттестации</h3>' +
+        '<div class="final-row"><span>Сотрудник:</span><strong>' + escapeHtml(fio) + '</strong></div>' +
+        '<div class="final-row"><span>Табельный номер:</span><strong>' + escapeHtml(tab) + '</strong></div>' +
+        '<div class="final-row"><span>Должность:</span><strong>' + escapeHtml(document.getElementById('a_pos').options[document.getElementById('a_pos').selectedIndex].text) + '</strong></div>' +
+        '<div class="final-row"><span>Дата и время:</span><strong>' + new Date(TEST.finishedAt || Date.now()).toLocaleString('ru-RU') + '</strong></div>' +
+        '<div class="final-row"><span>Аттестационные параметры:</span><strong>Q = ' + Q + ' · L = ' + L + ' · M = ' + M + '</strong></div>' + annulMsg + '</div>' +
+        '<div class="final-block"><h3>0. Прокторинг (фактический)</h3>' +
+        '<div class="final-row"><span>Индекс достоверности D:</span><strong style="color:' + proctorColor + ';">' + Dval.toFixed(2) + ' (' + proctorStatus + ')</strong></div>' +
+        '<div class="final-row"><span>Потеря фокуса окна:</span><strong>' + TEST.proctor.focusLost + '</strong></div>' +
+        '<div class="final-row"><span>Подозрительные клавиши:</span><strong>' + TEST.proctor.suspiciousKeys + '</strong></div>' +
+        '<div class="final-row"><span>Клавиатурный почерк (Cosine Sim):</span><strong>' + (TEST.proctor.keySim === null ? '— (эталон не собран)' : TEST.proctor.keySim.toFixed(2)) + '</strong></div>' +
+        '<div class="final-row"><span>Аномалии времени:</span><strong>' + TEST.proctor.timeAnomalies + '</strong></div>' +
+        '<div class="final-row"><span>Atime / Akeys / Afocus:</span><strong>' + TEST.proctor.Atime.toFixed(3) + ' / ' + TEST.proctor.Akeys.toFixed(3) + ' / ' + TEST.proctor.Afocus.toFixed(3) + '</strong></div>' +
+        '<div class="final-row"><span>Всего инцидентов:</span><strong>' + TEST.proctor.events.length + '</strong></div></div>' +
+        '<div class="final-block"><h3>1. Базовый расчёт</h3><div class="final-row"><span>Индекс риска:</span><strong>' + Nb.toFixed(2) + '%</strong></div><div class="final-row"><span>Допустимый порог:</span><strong>' + thB + '%</strong></div><div class="final-row"><span>Зона:</span><strong>' + _0xZT(zB) + '</strong></div>' + buildProtocolBlock(zB) + '</div>' +
+        '<div class="final-block"><h3>2. Расширенный расчёт</h3><div class="final-row"><span>Индекс риска:</span><strong>' + Ne.toFixed(2) + '%</strong></div><div class="final-row"><span>Qэфф (раздел 11.2):</span><strong>' + Qeff.toFixed(3) + '</strong></div><div class="final-row"><span>D (прокторинг):</span><strong>' + Dval.toFixed(2) + '</strong></div><div class="final-row"><span>Qэфф_прокт (контур 14.2, справочно):</span><strong>' + QeffProct.toFixed(3) + '</strong></div><div class="final-row"><span>Допустимый порог:</span><strong>' + thE + '%</strong></div><div class="final-row"><span>Зона:</span><strong>' + _0xZT(zE) + '</strong></div>' + vetoNote + buildProtocolBlock(zE, protV) + '</div>' +
+        '<div class="final-block"><h3>3. Симуляция Ткрит</h3><div class="final-row"><span>Результат:</span><strong>' + tcritLabel + '</strong></div>' + buildProtocolBlock(zTcrit, document.getElementById('s_protV').checked) + ltiBlock + '</div>' +
+        gradeBlock;
+}
+function showFinal(){
+    stopSectionTimer(); document.getElementById('test-ui').style.display = 'none'; TEST.finishedAt = new Date().toISOString(); saveAttempt();
+    if (TEST.lastRevealed.Q != null){ document.getElementById('b_q').value = TEST.lastRevealed.Q; document.getElementById('e_q').value = TEST.lastRevealed.Q; document.getElementById('s_q0').value = TEST.lastRevealed.Q; }
+    if (TEST.lastRevealed.L != null){ document.getElementById('b_l').value = TEST.lastRevealed.L; document.getElementById('e_l').value = TEST.lastRevealed.L; document.getElementById('s_l0').value = TEST.lastRevealed.L; }
+    if (TEST.lastRevealed.M != null){ document.getElementById('b_m').value = TEST.lastRevealed.M; document.getElementById('e_m').value = TEST.lastRevealed.M; document.getElementById('s_m0').value = TEST.lastRevealed.M; }
+    var annulMsg = TEST.proctor.D < PROCTOR_CFG.threshold ? '<div style="color:#f87171;margin-top:10px;">ВНИМАНИЕ: прокторинг D = ' + TEST.proctor.D.toFixed(2) + ' &lt; ' + PROCTOR_CFG.threshold.toFixed(2) + ' — сессия аннулирована (Q=1, M=0.01).</div>' : '';
+    document.getElementById('a_result').innerHTML = '<div class="result result-green" style="margin-top:20px;padding:24px;"><div style="font-size:22px;margin-bottom:10px;">✅ Тест пройден</div><div class="result-details" style="font-size:14px;"><div><strong>Сотрудник:</strong> ' + escapeHtml(TEST.fio) + '</div><div><strong>Табельный номер:</strong> ' + escapeHtml(TEST.tabNumber) + '</div><div><strong>Q</strong> = ' + (TEST.lastRevealed.Q || '—') + ' · <strong>L</strong> = ' + (TEST.lastRevealed.L || '—') + ' · <strong>M</strong> = ' + (TEST.lastRevealed.M || '—') + '</div><div style="margin-top:8px;">Неправильных ответов: <strong>' + TEST.wrongAnswers.length + '</strong></div><div>Прокторинг D: <strong>' + TEST.proctor.D.toFixed(2) + '</strong> · инцидентов: <strong>' + TEST.proctor.events.length + '</strong> · клавиатурный почерк: <strong>' + (TEST.proctor.keySim === null ? '—' : TEST.proctor.keySim.toFixed(2)) + '</strong></div>' + annulMsg + '</div></div>' + buildFinalSummary();
+    calcBasic(); calcExtended(); document.getElementById('btn-new-attestation').style.display = 'inline-block';
+}
+function resetAssessment(){
+    stopSectionTimer(); TEST.sections = {Q:[], L:[], M:[]}; TEST.answers = {Q:[], L:[], M:[]};
+    TEST.secIdx = 0; TEST.qIdx = 0; TEST.finished = {Q:false, L:false, M:false}; TEST.lastRevealed = {Q:null, L:null, M:null};
+    TEST.usedIds = {}; TEST.usedTexts = {}; TEST.totalQuestions = 0; TEST.locked = false; TEST.pendingIdx = null;
+    TEST.fio = ''; TEST.tabNumber = ''; TEST.dept = ''; TEST.t = 1; TEST.startedAt = null; TEST.finishedAt = null; TEST.wrongAnswers = []; TEST.timerRemaining = 1200; TEST.adaptiveCount = {Q:0, L:0, M:0};
+    resetProctor();
+    document.getElementById('reg-form').style.display = 'block'; document.getElementById('test-ui').style.display = 'none';
+    document.getElementById('results-section').style.display = 'none'; document.getElementById('a_result').innerHTML = '';
+    document.getElementById('prev-info').textContent = ''; document.getElementById('btn-new-attestation').style.display = 'none';
+    document.getElementById('a_fio').value = ''; document.getElementById('a_tab').value = ''; document.getElementById('a_dept').value = 'regional'; document.getElementById('a_t').value = 1;
+}
+document.addEventListener('keydown', function(e){
+    var tab4 = document.getElementById('tab4'); if (!tab4 || !tab4.classList.contains('active')) return;
+    if (document.getElementById('test-ui').style.display === 'none') return;
+    if (document.querySelector('.confirm-overlay')) return;
+    var sec = SECTIONS[TEST.secIdx];
+    if (TEST.locked){ if (e.key === 'ArrowRight' && !document.getElementById('btn-next').disabled) nextQuestion(); else if (e.key === 'ArrowLeft') prevQuestion(); return; }
+    if (e.key >= '1' && e.key <= '4'){ var idx = parseInt(e.key, 10) - 1; var q = TEST.sections[sec.key][TEST.qIdx]; if (q && idx < q.options.length) selectAnswer(idx); }
+    else if (e.key === 'ArrowRight'){ if (!document.getElementById('btn-next').disabled) nextQuestion(); }
+    else if (e.key === 'ArrowLeft'){ prevQuestion(); }
+});
+function _0xA(v){ return parseInt(v, 10) || 1; }
+function _0xB(v){ return parseInt(v, 10) || 1; }
+function _0xPN(sel){ return sel.options[sel.selectedIndex].text; }
+function dataReady(L, Q, M){ return (Q > 0) && (M > 0) && (L > 0); }
+function setXBasic(){ document.getElementById('b_x').value = document.getElementById('b_pos').value; }
+function setXExtended(){ document.getElementById('e_x').value = document.getElementById('e_pos').value; }
+function setXSim(){ document.getElementById('s_x').value = document.getElementById('s_pos').value; }
+function calcBasic(){ var s = document.getElementById('b_pos'); var X = _0xA(s.value); var T = parseFloat(document.getElementById('b_t').value) || 1; var L = parseFloat(document.getElementById('b_l').value); var Q = parseFloat(document.getElementById('b_q').value); var M = parseFloat(document.getElementById('b_m').value); if (!dataReady(L, Q, M)){ document.getElementById('b_result').innerHTML = '<div class="result result-orange">Введите L, Q, M.</div>'; return; } var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); var z = computeFinalColor(T, N, th); var protV = document.getElementById('e_protV').checked; document.getElementById('b_result').innerHTML = '<div class="result result-' + z + '">' + _0xZT(z) + ' — индекс риска: ' + N.toFixed(2) + '%<div class="result-details"><div>Должность: ' + _0xPN(s) + '</div><div>Допустимый порог: ' + th + '%</div><div>' + _0xPRb(z) + '</div></div></div>' + buildProtocolBlock(z, protV); }
+function calcExtended(){
+    var s = document.getElementById('e_pos'); var X = _0xB(s.value); var T = parseFloat(document.getElementById('e_t').value) || 1; var L = parseFloat(document.getElementById('e_l').value); var Q = parseFloat(document.getElementById('e_q').value); var M = parseFloat(document.getElementById('e_m').value); var P = parseFloat(document.getElementById('e_p').value) || 0; var C = parseFloat(document.getElementById('e_c').value) || 1; var Km = parseFloat(document.getElementById('e_km').value) || 1; var Dval = parseFloat(document.getElementById('e_d').value); if (isNaN(Dval)) Dval = 1.0; var v = document.getElementById('e_veto').checked;
+    if (!dataReady(L, Q, M)){ document.getElementById('e_result').innerHTML = '<div class="result result-orange">Введите L, Q, M.</div>'; return; }
+    var Qeff = computeQeff(Q, M);
+    var dHint = document.getElementById('e_d_hint'); if (Dval < 0.80){ dHint.textContent = 'D < 0.80 — сессия аннулируется, результаты прокторинга показывают снижение достоверности.'; dHint.style.color = '#f87171'; } else if (Dval < 1.00){ dHint.textContent = 'D = ' + Dval.toFixed(2) + ' — достоверность ниже 1.00 (справочно, в N не входит).'; dHint.style.color = '#fbbf24'; } else { dHint.textContent = 'D = 1.00 — прокторинг без штрафов.'; dHint.style.color = '#4ade80'; }
+    var th = _0xTH(T); var protV = document.getElementById('e_protV').checked;
+    if (v){
+        var Ne_op = (X * T * L * (1 - P) * C * Km * 1.0) / Qeff * 100;
+        var Ne_vis = (X * T * L * (1 - P) * C * Km * 0.10) / Qeff * 100;
+        var z_op = computeFinalColor(T, Ne_op, th); var z_vis = computeFinalColor(T, Ne_vis, th);
+        document.getElementById('e_result').innerHTML =
+            '<div class="result result-' + z_op + '">ВЕТО СД активно — операционный N (Ksd=1.0) = ' + Ne_op.toFixed(2) + '%<div class="result-details"><div>Qэфф: ' + Qeff.toFixed(3) + ' (Q=' + Q + ', M=' + M + ', раздел 11.2)</div><div>Прокторинг D = ' + Dval.toFixed(2) + ' (контур 14.2, в N не входит)</div><div>' + _0xPRb(z_op) + '</div></div></div>' +
+            '<div class="veto-dual">' +
+            '<div class="veto-card op"><h4>Операционный контур (для мотивации, §7.4)</h4><div class="v-num">' + Ne_op.toFixed(2) + '%</div><div>Ksd = 1.0 · зона: <strong>' + _0xZT(z_op) + '</strong> · премия Kkn = 1.00 (позиция исключена из Зелёной зоны).</div></div>' +
+            '<div class="veto-card vis"><h4>Визуальный контур (дашборд, §7.4)</h4><div class="v-num">' + Ne_vis.toFixed(2) + '%</div><div>Ksd = 0.10 · зона: <strong>' + _0xZT(z_vis) + '</strong> · для отображения операционной стабильности холдинга.</div></div>' +
+            '</div>' +
+            buildProtocolBlock(z_op, protV) + renderGradeBlock(M, Q, 'Грейдинг по текущим Q и M (п. 15.2 методологии)');
+    } else {
+        var N = (X * T * L * (1 - P) * C * Km * 1.0) / Qeff * 100;
+        var z = computeFinalColor(T, N, th);
+        document.getElementById('e_result').innerHTML = '<div class="result result-' + z + '">' + _0xZT(z) + ' — индекс риска: ' + N.toFixed(2) + '%<div class="result-details"><div>Qэфф: ' + Qeff.toFixed(3) + ' (Q=' + Q + ', M=' + M + ', раздел 11.2)</div><div>Прокторинг D = ' + Dval.toFixed(2) + ' (контур 14.2, в N не входит)</div><div>' + _0xPRb(z) + '</div></div></div>' + buildProtocolBlock(z, protV) + renderGradeBlock(M, Q, 'Грейдинг по текущим Q и M (п. 15.2 методологии)');
+    }
+}
+function simColorByTcrit(tcrit, lastN, th){ if (tcrit !== null && tcrit < 2) return 'red'; if (tcrit !== null && tcrit <= 5) return 'yellow'; if (tcrit !== null && tcrit > 5) return 'green'; if (tcrit === null){ if (lastN > th) return 'red'; return 'green'; } return 'green'; }
+function runSim(){
+    var X = parseInt(document.getElementById('s_pos').value, 10) || 1;
+    var T0 = parseFloat(document.getElementById('s_t0').value) || 1; var L0 = parseFloat(document.getElementById('s_l0').value) || 0.3; var Q0 = parseFloat(document.getElementById('s_q0').value) || 70; var M0 = parseFloat(document.getElementById('s_m0').value) || 0.8; var dQ = parseFloat(document.getElementById('s_dq').value) || 0; var dM = parseFloat(document.getElementById('s_dm').value) || 0; var dL = parseFloat(document.getElementById('s_dl').value) || 0;
+    var years = 10, data = [], tcrit = null, firstN = null, lastN = null; var T = T0, L = L0, Q = Q0, M = M0;
+    for (var y = 0; y <= years; y++){ var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); if (firstN === null) firstN = N; lastN = N; data.push({year:y, T:T, L:L, Q:Q, M:M, N:N, th:th, z: computeFinalColor(T, N, th)}); if (tcrit === null && N >= th) tcrit = y; T = T + 1; L = Math.min(1.0, L + dL); Q = Math.max(1, Math.min(100, Q - dQ)); M = Math.max(0.01, Math.min(1.0, M - dM)); }
+    var last = data[data.length - 1]; var thForColor = last.th; var z = simColorByTcrit(tcrit, lastN, thForColor); var tcritMsg = tcrit !== null ? 'Ткрит = ' + tcrit + ' ' + pluralYears(tcrit) : 'Ткрит > ' + years + ' лет';
+    var X_ext = 11 - X;
+    var ltiBlock = buildLTIBlock(X_ext, tcrit);
+    var protV = document.getElementById('s_protV').checked;
+    document.getElementById('s_result').innerHTML = '<div class="result result-' + z + '">' + tcritMsg + '<div class="result-details"><div>Старт: N = ' + data[0].N.toFixed(2) + '%</div><div>Финал: N = ' + last.N.toFixed(2) + '%</div><div>X = ' + X + ' (базовая шкала) · X_ext = ' + X_ext + ' (расширенная шкала)' + (X_ext >= 8 ? ' (топ-менеджмент — LTI-контур)' : '') + '</div></div></div>' + buildProtocolBlock(z, protV) + ltiBlock;
+    drawSimChart(data);
+}
+function drawSimChart(data){ var canvas = document.getElementById('sim_canvas'); canvas.style.display = 'block'; var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); var pad = 40, w = canvas.width - pad * 2, h = canvas.height - pad * 2; var maxN = Math.max.apply(null, data.map(function(d){ return d.N; }).concat([1])); var maxY = Math.min(maxN, 200); ctx.strokeStyle = '#4a4d5e'; ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h); ctx.lineTo(pad + w, pad + h); ctx.stroke(); ctx.strokeStyle = '#f87171'; ctx.setLineDash([6,4]); ctx.beginPath(); data.forEach(function(d, i){ var x = pad + (i / (data.length - 1)) * w; var y = pad + h - (Math.min(d.th, maxY) / maxY) * h; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = '#7b8cff'; ctx.lineWidth = 2; ctx.beginPath(); data.forEach(function(d, i){ var x = pad + (i / (data.length - 1)) * w; var y = pad + h - (Math.min(d.N, maxY) / maxY) * h; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); data.forEach(function(d, i){ var x = pad + (i / (data.length - 1)) * w; var y = pad + h - (Math.min(d.N, maxY) / maxY) * h; ctx.fillStyle = '#7b8cff'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e0e0e8'; ctx.font = '11px Consolas, monospace'; ctx.fillText(d.N.toFixed(1) + '%', x - 14, y - 10); }); }
+function calcProctoring(){ var At = parseFloat(document.getElementById('p_atime').value) || 0; var Ak = parseFloat(document.getElementById('p_akeys').value) || 0; var Af = parseFloat(document.getElementById('p_afocus').value) || 0; var Q = parseFloat(document.getElementById('p_q').value) || 75; var M = parseFloat(document.getElementById('p_m').value) || 0.7; var D = Math.max(0, 1 - (At + Ak + Af)); TEST.proctor.Atime = At; TEST.proctor.Akeys = Ak; TEST.proctor.Afocus = Af; TEST.proctor.D = D; var z = D < PROCTOR_CFG.threshold ? 'red' : 'green'; var qeff = computeQeffProct(Q, M, D); document.getElementById('p_result').innerHTML = '<div class="result result-' + z + '">D = ' + D.toFixed(2) + '<div class="result-details"><div>Qэфф_прокт (Раздел 14.2) = ' + qeff.toFixed(3) + '</div><div>' + (D < PROCTOR_CFG.threshold ? 'Сессия аннулируется (Q=1, M=0.01).' : 'Плавное снижение Qэфф_прокт.') + '</div></div></div>'; }
+function calcSTI(){ var N = parseFloat(document.getElementById('sti_n').value) || 0; var plan = parseFloat(document.getElementById('sti_plan').value) || 0; var thresh = parseFloat(document.getElementById('sti_thresh').value) || 1; var veto = document.getElementById('sti_veto').checked; var bonus = 0, z = 'green', msg = ''; if (veto){ bonus = plan; z = 'yellow'; msg = 'Мораторий СД: Kkn = 1.00. Позиция исключена из Зелёной зоны.'; } else if (N <= 15){ bonus = plan * 1.10; z = 'green'; msg = 'Чистая Зелёная зона: Kkn = 1.10.'; } else if (N <= thresh){ bonus = plan; z = 'green'; msg = 'Номинальный допуск: Kkn = 1.00.'; } else if (N <= thresh * 2){ bonus = plan * 0.70; z = 'yellow'; msg = 'Жёлтая зона: Kkn = 0.70.'; } else { bonus = 0; z = 'red'; msg = 'Красная зона: Kkn = 0.00.'; } document.getElementById('sti_result').innerHTML = '<div class="result result-' + z + '">Премия: ' + bonus.toFixed(0) + ' ₽<div class="result-details"><div>' + msg + '</div></div></div>'; }
+
+/* =====================================================================
+   §9 Преемственность + §16 ВСР
+   ===================================================================== */
+function updateSabotageState(){
+    var risk = document.getElementById('sabotage_risk').checked;
+    var el = document.getElementById('sabotage_result');
+    if (!risk){ el.innerHTML = '<div class="result result-green">Риск саботажа не зафиксирован — стандартный регламент передачи власти.</div>'; return; }
+    el.innerHTML = '<div class="result result-red">⚠ Риск группового саботажа зафиксирован → активирован §9.3:<div class="result-details"><div>1. Пороги для всей команды уходящего топа снижены на <strong>10%</strong> (например, 40% → 36%).</div><div>2. Любое операционное нарушение → немедленный <strong>Протокол А (HR-Карантин)</strong> без права апелляции.</div></div></div>';
+}
+function updateKmState(){
+    var km = parseFloat(document.getElementById('km_value').value) || 1.0;
+    var end = document.getElementById('km_end_date').value;
+    var el = document.getElementById('km_state');
+    var active = km > 1.0 && end && (new Date(end) >= new Date());
+    if (!active){ el.innerHTML = '<div class="result result-green">Km = ' + km.toFixed(2) + ' — стандартный режим (без окна маневра).</div>'; return; }
+    el.innerHTML = '<div class="result result-yellow">Km = ' + km.toFixed(2) + ' — окно маневра активно до ' + end + ' (не более 90 дней).<div class="result-details"><div>Границы зон допуска расширены; топ-менеджмент получает легитимное право на антикризисные сделки (§16.2).</div></div></div>';
+}
+
+/* =====================================================================
+   ЖУРНАЛ
+   ===================================================================== */
+function renderHistory(){
+    if (!IS_ADMIN){ document.getElementById('h_table_wrap').innerHTML = '<div style="color:#f87171;">Доступ только администратору.</div>'; return; }
+    var filterFio = (document.getElementById('h_filter_fio').value || '').toLowerCase().trim();
+    var filterTab = (document.getElementById('h_filter_tab').value || '').toLowerCase().trim();
+    var filterDept = document.getElementById('h_filter_dept').value;
+    var list = loadHistory();
+    var filtered = list.filter(function(a){ var fioOk = !filterFio || (a.fio || '').toLowerCase().indexOf(filterFio) !== -1; var tabOk = !filterTab || (a.tabNumber || '').toLowerCase().indexOf(filterTab) !== -1; var deptOk = !filterDept || a.dept === filterDept; return fioOk && tabOk && deptOk; });
+    var wrap = document.getElementById('h_table_wrap');
+    if (!filtered.length){ wrap.innerHTML = '<div style="color:#9498ad;font-size:13px;">Записей нет.</div>'; }
+    else { var html = '<table class="history-table"><thead><tr><th>Дата</th><th>ФИО</th><th>Таб. №</th><th>Отдел</th><th>Q</th><th>L</th><th>M</th><th>D</th><th>Ошибок</th></tr></thead><tbody>'; filtered.forEach(function(a){ var d = a.finishedAt ? new Date(a.finishedAt).toLocaleString('ru-RU') : '—'; var wrongCount = (a.wrongAnswers && a.wrongAnswers.length) ? a.wrongAnswers.length : 0; var dval = (a.proctor && a.proctor.D != null) ? a.proctor.D.toFixed(2) : '—'; html += '<tr><td>' + escapeHtml(d) + '</td><td>' + escapeHtml(a.fio || '') + '</td><td>' + escapeHtml(a.tabNumber || '') + '</td><td>' + escapeHtml(a.dept || '—') + '</td><td>' + (a.Q != null ? a.Q : '—') + '</td><td>' + (a.L != null ? a.L : '—') + '</td><td>' + (a.M != null ? a.M : '—') + '</td><td>' + dval + '</td><td>' + wrongCount + '</td></tr>'; }); html += '</tbody></table>'; wrap.innerHTML = html; }
+    renderDeptAggregates();
+}
+function renderDeptAggregates(){
+    var wrap = document.getElementById('dept_aggregates'); if (!wrap) return;
+    if (!IS_ADMIN){ wrap.innerHTML = '<div style="color:#f87171;">Доступ только администратору.</div>'; return; }
+    var list = loadHistory(); if (!list.length){ wrap.innerHTML = '<div style="color:#9498ad;font-size:13px;">Записей нет.</div>'; return; }
+    var depts = {}; list.forEach(function(a){ var d = a.dept || 'unknown'; if (!depts[d]) depts[d] = []; depts[d].push(a); });
+    var html = '<table class="history-table"><thead><tr><th>Отдел</th><th>Сотрудников</th><th>Средний N</th><th>Медиана N</th><th>Макс N</th><th>В Красной зоне</th><th>В Жёлтой зоне</th></tr></thead><tbody>';
+    for (var dept in depts){ var attempts = depts[dept]; var ns = [], red = 0, yellow = 0; attempts.forEach(function(a){ var X = parseInt(a.position, 10) || 1; var T = parseFloat(a.T || 1); var L = parseFloat(a.L || 0.3); var Q = parseFloat(a.Q || 70); var M = parseFloat(a.M || 0.7); var n = (X * T * L) / (Q * M) * 100; ns.push(n); var th = _0xTH(T); if (n > th * 2) red++; else if (n > th) yellow++; }); var avg = ns.reduce(function(s, n){ return s + n; }, 0) / ns.length; var sorted = ns.slice().sort(function(a, b){ return a - b; }); var median = sorted[Math.floor(sorted.length / 2)]; var max = Math.max.apply(null, ns); html += '<tr><td>' + escapeHtml(dept) + '</td><td>' + ns.length + '</td><td>' + avg.toFixed(2) + '%</td><td>' + median.toFixed(2) + '%</td><td>' + max.toFixed(2) + '%</td><td style="color:#f87171;font-weight:600;">' + red + '</td><td style="color:#fbbf24;font-weight:600;">' + yellow + '</td></tr>'; }
+    html += '</tbody></table>'; html += '<div style="font-size:12px;color:#9498ad;margin-top:8px;">Агрегация по базовой формуле. N считается для каждой записи отдельно (X из должности, T — стаж на момент аттестации, Q/L/M — результаты). «Медиана» устойчива к выбросам; «Макс» показывает худшую позицию в отделе.</div>';
+    wrap.innerHTML = html;
+}
+function exportHistoryCSV(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } var list = loadHistory(); if (!list.length){ alert('Журнал пуст.'); return; } var headers = ['Дата','ФИО','Табельный','Отдел','Q','L','M','D','Ошибок']; var rows = [headers.join(';')]; list.forEach(function(a){ var dv = (a.proctor && a.proctor.D != null) ? a.proctor.D.toFixed(2) : ''; rows.push([a.finishedAt ? new Date(a.finishedAt).toLocaleString('ru-RU') : '', a.fio || '', a.tabNumber || '', a.dept || '', a.Q != null ? a.Q : '', a.L != null ? a.L : '', a.M != null ? a.M : '', dv, (a.wrongAnswers && a.wrongAnswers.length) ? a.wrongAnswers.length : 0].join(';')); }); var csv = '\uFEFF' + rows.join('\n'); var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = 'tkur_history_' + new Date().toISOString().slice(0,10) + '.csv'; a.click(); URL.revokeObjectURL(url); }
+function clearHistory(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } if (!confirm('Очистить весь журнал аттестаций? Действие необратимо.')) return; localStorage.removeItem(STORAGE_KEY); renderHistory(); alert('Журнал очищен.'); }
+function exportHTMLToExcel(filename, htmlContent){ var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;}th,td{border:1px solid #666;padding:5px 10px;font-size:11pt;}th{background:#dde5ff;font-weight:bold;}</style></head><body>' + htmlContent + '</body></html>'; var blob = new Blob(['\uFEFF' + html], {type:'application/vnd.ms-excel;charset=utf-8;'}); var url = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = url; a.download = filename + '.xls'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 1000); }
+function buildHistoryTableHTML(){ var list = loadHistory(); if (!list.length) return '<p>Записей нет.</p>'; var html = '<table><thead><tr><th>Дата</th><th>ФИО</th><th>Таб. №</th><th>Отдел</th><th>Q</th><th>L</th><th>M</th><th>D</th><th>Ошибок</th></tr></thead><tbody>'; list.forEach(function(a){ var wrongCount = (a.wrongAnswers && a.wrongAnswers.length) ? a.wrongAnswers.length : 0; var dv = (a.proctor && a.proctor.D != null) ? a.proctor.D.toFixed(2) : '—'; html += '<tr><td>' + escapeHtml(a.finishedAt ? new Date(a.finishedAt).toLocaleString('ru-RU') : '—') + '</td><td>' + escapeHtml(a.fio || '') + '</td><td>' + escapeHtml(a.tabNumber || '') + '</td><td>' + escapeHtml(a.dept || '') + '</td><td>' + (a.Q != null ? a.Q : '—') + '</td><td>' + (a.L != null ? a.L : '—') + '</td><td>' + (a.M != null ? a.M : '—') + '</td><td>' + dv + '</td><td>' + wrongCount + '</td></tr>'; }); return html + '</tbody></table>'; }
+function exportHistoryExcel(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } if (!loadHistory().length){ alert('Журнал пуст.'); return; } exportHTMLToExcel('tkur_journal_' + new Date().toISOString().slice(0,10), buildHistoryTableHTML()); }
+function findLatestAttempt(fio, tab){ var m = findAttemptsByFioTab(fio, tab); if (!m.length) return null; return m[m.length - 1]; }
+function sectionLabel(key){ if (key === 'Q') return 'Q · Операционные знания'; if (key === 'L') return 'L · Эмоциональный интеллект'; if (key === 'M') return 'M · Финансовая зрячесть'; return key; }
+function sectionClass(key){ if (key === 'Q') return 'sec-q'; if (key === 'L') return 'sec-l'; if (key === 'M') return 'sec-m'; return ''; }
+function showWrongRegistry(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } var fio = (document.getElementById('w_fio').value || '').trim(); var tab = (document.getElementById('w_tab').value || '').trim(); var wrap = document.getElementById('w_result'); if (!fio || !tab){ wrap.innerHTML = '<div class="result result-yellow">Укажите ФИО и табельный номер.</div>'; return; } var attempt = findLatestAttempt(fio, tab); if (!attempt){ wrap.innerHTML = '<div class="result result-yellow">Аттестации по этому сотруднику не найдены.</div>'; return; } var wrong = attempt.wrongAnswers || []; if (!wrong.length){ wrap.innerHTML = '<div class="result result-green">У сотрудника нет неправильных ответов.</div>'; return; } var counts = {Q:0, L:0, M:0}; wrong.forEach(function(w){ if (counts[w.section] != null) counts[w.section]++; }); var html = '<div style="margin-bottom:14px;padding:12px 16px;background:rgba(123,140,255,.08);border-left:3px solid #7b8cff;border-radius:6px;"><div style="font-size:13px;color:#b0b3c8;"><strong>Сотрудник:</strong> ' + escapeHtml(attempt.fio) + ' · <strong>Дата:</strong> ' + new Date(attempt.finishedAt).toLocaleString('ru-RU') + '</div><div style="font-size:13px;color:#b0b3c8;"><strong>Всего ошибок:</strong> ' + wrong.length + ' (Q: ' + counts.Q + ', L: ' + counts.L + ', M: ' + counts.M + ')</div></div>'; html += '<table class="wrong-table"><thead><tr><th>#</th><th>Раздел</th><th>Вопрос</th><th>Ответ сотрудника</th><th>Правильный ответ</th></tr></thead><tbody>'; wrong.forEach(function(w, i){ html += '<tr><td>' + (i + 1) + '</td><td class="' + sectionClass(w.section) + '">' + sectionLabel(w.section) + '</td><td>' + escapeHtml(w.question) + '</td><td class="chosen">' + escapeHtml(w.chosen) + '</td><td class="correct">' + escapeHtml(w.correct) + '</td></tr>'; }); html += '</tbody></table>'; wrap.innerHTML = html; }
+function exportWrongRegistryExcel(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } var fio = (document.getElementById('w_fio').value || '').trim(); var tab = (document.getElementById('w_tab').value || '').trim(); if (!fio || !tab){ alert('Укажите ФИО и табельный номер.'); return; } var attempt = findLatestAttempt(fio, tab); if (!attempt){ alert('Аттестации по этому сотруднику не найдены.'); return; } var wrong = attempt.wrongAnswers || []; if (!wrong.length){ alert('У сотрудника нет неправильных ответов.'); return; } var counts = {Q:0, L:0, M:0}; wrong.forEach(function(w){ if (counts[w.section] != null) counts[w.section]++; }); var head = '<table style="width:auto;margin-bottom:14px;"><tr><th colspan="2">Реестр неправильных ответов</th></tr><tr><td>ФИО</td><td>' + escapeHtml(attempt.fio) + '</td></tr><tr><td>Табельный номер</td><td>' + escapeHtml(attempt.tabNumber) + '</td></tr><tr><td>Дата аттестации</td><td>' + new Date(attempt.finishedAt).toLocaleString('ru-RU') + '</td></tr><tr><td>Q</td><td>' + (attempt.Q != null ? attempt.Q : '—') + '</td></tr><tr><td>L</td><td>' + (attempt.L != null ? attempt.L : '—') + '</td></tr><tr><td>M</td><td>' + (attempt.M != null ? attempt.M : '—') + '</td></tr><tr><td>D (прокторинг)</td><td>' + (attempt.proctor && attempt.proctor.D != null ? attempt.proctor.D.toFixed(2) : '—') + '</td></tr><tr><td>Всего ошибок</td><td>' + wrong.length + ' (Q: ' + counts.Q + ', L: ' + counts.L + ', M: ' + counts.M + ')</td></tr></table>'; var table = '<table><thead><tr><th>#</th><th>Раздел</th><th>Вопрос</th><th>Ответ сотрудника</th><th>Правильный ответ</th></tr></thead><tbody>'; wrong.forEach(function(w, i){ table += '<tr><td>' + (i + 1) + '</td><td>' + sectionLabel(w.section) + '</td><td>' + escapeHtml(w.question) + '</td><td>' + escapeHtml(w.chosen) + '</td><td>' + escapeHtml(w.correct) + '</td></tr>'; }); table += '</tbody></table>'; exportHTMLToExcel('tkur_wrong_' + (attempt.tabNumber || 'employee') + '_' + new Date().toISOString().slice(0,10), head + table); }
+function exportBasicExcel(){ var s = document.getElementById('b_pos'); var X = _0xA(s.value); var T = parseFloat(document.getElementById('b_t').value) || 1; var L = parseFloat(document.getElementById('b_l').value); var Q = parseFloat(document.getElementById('b_q').value); var M = parseFloat(document.getElementById('b_m').value); if (!dataReady(L, Q, M)){ alert('Сначала введите L, Q, M.'); return; } var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); var z = computeFinalColor(T, N, th); var protV = document.getElementById('e_protV').checked; var p = determineProtocol(z, protV); var html = '<table><tr><th>Параметр</th><th>Значение</th></tr><tr><td>Отчёт</td><td>Базовый расчёт ТКУР</td></tr><tr><td>Дата формирования</td><td>' + new Date().toLocaleString('ru-RU') + '</td></tr><tr><td>Должность</td><td>' + escapeHtml(_0xPN(s)) + '</td></tr><tr><td>X</td><td>' + X + '</td></tr><tr><td>T (стаж, лет)</td><td>' + T + '</td></tr><tr><td>L</td><td>' + L + '</td></tr><tr><td>Q</td><td>' + Q + '</td></tr><tr><td>M</td><td>' + M + '</td></tr><tr><td><b>N (индекс риска, %)</b></td><td><b>' + N.toFixed(2) + '</b></td></tr><tr><td>Допустимый порог (%)</td><td>' + th + '</td></tr><tr><td>Зона</td><td>' + _0xZT(z) + '</td></tr><tr><td>Протокол</td><td>' + p.code + ' — ' + p.title + '</td></tr></table>'; exportHTMLToExcel('tkur_basic_' + new Date().toISOString().slice(0,10), html); }
+function exportExtendedExcel(){ var s = document.getElementById('e_pos'); var X = _0xB(s.value); var T = parseFloat(document.getElementById('e_t').value) || 1; var L = parseFloat(document.getElementById('e_l').value); var Q = parseFloat(document.getElementById('e_q').value); var M = parseFloat(document.getElementById('e_m').value); var P = parseFloat(document.getElementById('e_p').value) || 0; var C = parseFloat(document.getElementById('e_c').value) || 1; var Km = parseFloat(document.getElementById('e_km').value) || 1; var Dval = parseFloat(document.getElementById('e_d').value); if (isNaN(Dval)) Dval = 1.0; var v = document.getElementById('e_veto').checked; var Ksd = v ? 0.10 : 1.0; if (!dataReady(L, Q, M)){ alert('Сначала введите L, Q, M.'); return; } var Qeff = computeQeff(Q, M); var QeffProct = computeQeffProct(Q, M, Dval); var N = (X * T * L * (1 - P) * C * Km * Ksd) / Qeff * 100; var th = _0xTH(T); var z = computeFinalColor(T, N, th); var protV = document.getElementById('e_protV').checked; var p = determineProtocol(z, protV); var gradeRes = checkGradeEligibility(M, Q); var gradeText = gradeRes.allowed ? 'РАЗРЕШЁН (M ≥ 0.70 и Q ≥ 80)' : ('ЗАБЛОКИРОВАН: ' + gradeRes.reasons.join('; ')); var vetoNote = v ? 'Да (Ksd = 0.10; N_операц. = ' + N.toFixed(2) + '%, N_визуал. = ' + (N * 0.10).toFixed(2) + '%)' : 'Нет (Ksd = 1.00)'; var html = '<table><tr><th>Параметр</th><th>Значение</th></tr><tr><td>Отчёт</td><td>Расширенный расчёт ТКУР</td></tr><tr><td>Дата формирования</td><td>' + new Date().toLocaleString('ru-RU') + '</td></tr><tr><td>Должность</td><td>' + escapeHtml(_0xPN(s)) + '</td></tr><tr><td>X (масштаб власти)</td><td>' + X + '</td></tr><tr><td>T</td><td>' + T + '</td></tr><tr><td>L</td><td>' + L + '</td></tr><tr><td>Q</td><td>' + Q + '</td></tr><tr><td>M</td><td>' + M + '</td></tr><tr><td>D (прокторинг)</td><td>' + Dval.toFixed(2) + '</td></tr><tr><td>P</td><td>' + P + '</td></tr><tr><td>C</td><td>' + C + '</td></tr><tr><td>Km</td><td>' + Km + '</td></tr><tr><td>ВЕТО СД</td><td>' + vetoNote + '</td></tr><tr><td>Qэфф (раздел 11.2)</td><td>' + Qeff.toFixed(3) + '</td></tr><tr><td>Qэфф_прокт (контур 14.2, справочно)</td><td>' + QeffProct.toFixed(3) + '</td></tr><tr><td><b>N (индекс риска, %)</b></td><td><b>' + N.toFixed(2) + '</b></td></tr><tr><td>Допустимый порог (%)</td><td>' + th + '</td></tr><tr><td>Зона</td><td>' + _0xZT(z) + '</td></tr><tr><td>Протокол</td><td>' + p.code + ' — ' + p.title + '</td></tr><tr><td><b>Грейдинг (п. 15.2)</b></td><td><b>' + gradeText + '</b></td></tr></table>'; exportHTMLToExcel('tkur_extended_' + new Date().toISOString().slice(0,10), html); }
+function exportSimExcel(){ var X = parseInt(document.getElementById('s_pos').value, 10) || 1; var T = parseFloat(document.getElementById('s_t0').value) || 1; var L = parseFloat(document.getElementById('s_l0').value) || 0.3; var Q = parseFloat(document.getElementById('s_q0').value) || 70; var M = parseFloat(document.getElementById('s_m0').value) || 0.8; var dQ = parseFloat(document.getElementById('s_dq').value) || 0; var dM = parseFloat(document.getElementById('s_dm').value) || 0; var dL = parseFloat(document.getElementById('s_dl').value) || 0; var years = 10, data = [], tcrit = null; for (var y = 0; y <= years; y++){ var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); data.push({year:y, T:T, L:L, Q:Q, M:M, N:N, th:th, z: computeFinalColor(T, N, th)}); if (tcrit === null && N >= th) tcrit = y; T = T + 1; L = Math.min(1.0, L + dL); Q = Math.max(1, Math.min(100, Q - dQ)); M = Math.max(0.01, Math.min(1.0, M - dM)); } var last = data[data.length - 1]; var X_ext = 11 - X; var lti = checkLTI(X_ext, tcrit); var meta = '<table style="width:auto;margin-bottom:14px;"><tr><th colspan="2">Исходные данные симуляции</th></tr><tr><td>X (базовая шкала)</td><td>' + X + '</td></tr><tr><td>X_ext (расширенная шкала)</td><td>' + X_ext + '</td></tr><tr><td>T0 (лет)</td><td>' + document.getElementById('s_t0').value + '</td></tr><tr><td>L0</td><td>' + document.getElementById('s_l0').value + '</td></tr><tr><td>Q0</td><td>' + document.getElementById('s_q0').value + '</td></tr><tr><td>M0</td><td>' + document.getElementById('s_m0').value + '</td></tr><tr><td>ΔQ</td><td>' + dQ.toFixed(3) + '</td></tr><tr><td>ΔM</td><td>' + dM.toFixed(3) + '</td></tr><tr><td>ΔL</td><td>' + dL.toFixed(3) + '</td></tr><tr><td><b>Ткрит (лет)</b></td><td><b>' + (tcrit !== null ? tcrit : '> ' + years) + '</b></td></tr><tr><td>Финал N (t=' + years + ', %)</td><td>' + last.N.toFixed(2) + '</td></tr><tr><td>LTI / Clawback</td><td>' + (lti.triggered ? 'АКТИВИРОВАН' : 'нет') + '</td></tr></table>'; var table = '<table><thead><tr><th>Год t</th><th>Стаж T</th><th>L</th><th>Q</th><th>M</th><th>N (%)</th><th>Порог (%)</th><th>Зона</th></tr></thead><tbody>'; data.forEach(function(d){ table += '<tr><td>' + d.year + '</td><td>' + d.T + '</td><td>' + d.L.toFixed(3) + '</td><td>' + d.Q.toFixed(1) + '</td><td>' + d.M.toFixed(3) + '</td><td>' + d.N.toFixed(2) + '</td><td>' + d.th + '</td><td>' + _0xZT(d.z) + '</td></tr>'; }); table += '</tbody></table>'; exportHTMLToExcel('tkur_sim_' + new Date().toISOString().slice(0,10), meta + table); }
+function exportProctorExcel(){ var At = parseFloat(document.getElementById('p_atime').value) || 0; var Ak = parseFloat(document.getElementById('p_akeys').value) || 0; var Af = parseFloat(document.getElementById('p_afocus').value) || 0; var Q = parseFloat(document.getElementById('p_q').value) || 0; var M = parseFloat(document.getElementById('p_m').value) || 0; var D = Math.max(0, 1 - (At + Ak + Af)); var status = D < PROCTOR_CFG.threshold ? 'АННУЛИРОВАНО (D < 0.80)' : 'Индекс достоверности в норме'; var QeffProct = computeQeffProct(Q, M, D); var html = '<table><tr><th>Параметр</th><th>Значение</th></tr><tr><td>Отчёт</td><td>Прокторинг аттестации</td></tr><tr><td>Дата формирования</td><td>' + new Date().toLocaleString('ru-RU') + '</td></tr><tr><td>Atime</td><td>' + At.toFixed(3) + '</td></tr><tr><td>Akeys</td><td>' + Ak.toFixed(3) + '</td></tr><tr><td>Afocus</td><td>' + Af.toFixed(3) + '</td></tr><tr><td><b>D</b></td><td><b>' + D.toFixed(3) + '</b></td></tr><tr><td>Статус</td><td>' + status + '</td></tr><tr><td>Q до прокторинга</td><td>' + Q.toFixed(0) + '</td></tr><tr><td>M до прокторинга</td><td>' + M.toFixed(2) + '</td></tr><tr><td>Qэфф_прокт (Раздел 14.2)</td><td>' + QeffProct.toFixed(3) + '</td></tr></table>'; exportHTMLToExcel('tkur_proctor_' + new Date().toISOString().slice(0,10), html); }
+
+/* =====================================================================
+   PDF-ЭКСПОРТ
+   ===================================================================== */
+var PDF_STYLE = { primaryColor: [123, 140, 255], greenColor: [74, 222, 128], yellowColor: [251, 191, 36], redColor: [248, 113, 113] };
+function getZoneColorRgb(zone){ if (zone === 'green') return PDF_STYLE.greenColor; if (zone === 'yellow') return PDF_STYLE.yellowColor; return PDF_STYLE.redColor; }
+function addPdfHeader(doc, title, subtitle){ var pageWidth = doc.internal.pageSize.getWidth(); doc.setFillColor(43, 45, 58); doc.rect(0, 0, pageWidth, 30, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.text('ТКУР — ' + title, 14, 14); doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(200, 200, 220); doc.text(subtitle || 'Теория компенсации управленческого разрыва', 14, 22); doc.setFontSize(8); doc.setTextColor(148, 152, 173); doc.text('Сформировано: ' + new Date().toLocaleString('ru-RU'), pageWidth - 14, 22, { align: 'right' }); }
+function addPdfFooter(doc){ var pageCount = doc.internal.getNumberOfPages(); var pageWidth = doc.internal.pageSize.getWidth(); var pageHeight = doc.internal.pageSize.getHeight(); for (var i = 1; i <= pageCount; i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(148, 152, 173); doc.text('Автор теории ТКУР: Литвинов А.И. · aleksandr.litvinov.krm@gmail.com', 14, pageHeight - 8); doc.text('Стр. ' + i + ' из ' + pageCount, pageWidth - 14, pageHeight - 8, { align: 'right' }); } }
+function addPdfResultBox(doc, y, label, value, zone){ var pageWidth = doc.internal.pageSize.getWidth(); var color = getZoneColorRgb(zone); doc.setFillColor(color[0], color[1], color[2]); doc.roundedRect(14, y, pageWidth - 28, 22, 3, 3, 'F'); doc.setTextColor(0, 0, 0); doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text(label, 20, y + 9); doc.setFontSize(14); doc.text(value, 20, y + 18); return y + 28; }
+function addPdfProtocolBlock(doc, y, zone, replacementImpossible){ var p = determineProtocol(zone, replacementImpossible); var pageWidth = doc.internal.pageSize.getWidth(); var color = getZoneColorRgb(zone); doc.setFillColor(250, 250, 252); doc.setDrawColor(color[0], color[1], color[2]); doc.setLineWidth(0.8); doc.roundedRect(14, y, pageWidth - 28, 32, 2, 2, 'FD'); doc.setFillColor(color[0], color[1], color[2]); doc.rect(14, y, 3, 32, 'F'); doc.setTextColor(30, 30, 40); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(p.code + ' — ' + p.title, 20, y + 8); doc.setFontSize(9); doc.setFont('helvetica', 'normal'); var lines = doc.splitTextToSize(p.text, pageWidth - 48); doc.text(lines, 20, y + 15); return y + 38; }
+function exportBasic(){ try { var s = document.getElementById('b_pos'); var X = _0xA(s.value); var T = parseFloat(document.getElementById('b_t').value) || 1; var L = parseFloat(document.getElementById('b_l').value); var Q = parseFloat(document.getElementById('b_q').value); var M = parseFloat(document.getElementById('b_m').value); if (!dataReady(L, Q, M)){ alert('Сначала введите L, Q, M.'); return; } var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); var z = computeFinalColor(T, N, th); var protV = document.getElementById('e_protV').checked; var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'Базовый расчёт', 'Базовый калькулятор ТКУР'); doc.autoTable({ startY: 40, head: [['Параметр', 'Значение']], body: [['Должность', _0xPN(s)], ['X (амортизатор власти)', String(X)], ['T (стаж, лет)', String(T)], ['L (лидерство)', String(L)], ['Q (hard skills)', String(Q)], ['M (финансовая зрячесть)', String(M)], ['N (индекс риска, %)', N.toFixed(2) + '%'], ['Допустимый порог (%)', String(th) + '%'], ['Зона', _0xZT(z)]], theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 10, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, margin: { left: 14, right: 14 } }); var y = doc.lastAutoTable.finalY + 8; y = addPdfResultBox(doc, y, 'Индекс риска N:', N.toFixed(2) + '%', z); y = addPdfProtocolBlock(doc, y, z, protV); addPdfFooter(doc); doc.save('tkur_basic_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+function exportExtended(){ try { var s = document.getElementById('e_pos'); var X = _0xB(s.value); var T = parseFloat(document.getElementById('e_t').value) || 1; var L = parseFloat(document.getElementById('e_l').value); var Q = parseFloat(document.getElementById('e_q').value); var M = parseFloat(document.getElementById('e_m').value); var P = parseFloat(document.getElementById('e_p').value) || 0; var C = parseFloat(document.getElementById('e_c').value) || 1; var Km = parseFloat(document.getElementById('e_km').value) || 1; var Dval = parseFloat(document.getElementById('e_d').value); if (isNaN(Dval)) Dval = 1.0; var v = document.getElementById('e_veto').checked; var Ksd = v ? 0.10 : 1.0; if (!dataReady(L, Q, M)){ alert('Сначала введите L, Q, M.'); return; } var Qeff = computeQeff(Q, M); var QeffProct = computeQeffProct(Q, M, Dval); var N = (X * T * L * (1 - P) * C * Km * Ksd) / Qeff * 100; var th = _0xTH(T); var z = computeFinalColor(T, N, th); var protV = document.getElementById('e_protV').checked; var gradeRes = checkGradeEligibility(M, Q); var gradeText = gradeRes.allowed ? 'РАЗРЕШЁН (M ≥ 0.70 и Q ≥ 80)' : ('ЗАБЛОКИРОВАН: ' + gradeRes.reasons.join('; ')); var vetoNote = v ? 'Да (Ksd = 0.10; N_операц. = ' + N.toFixed(2) + '%, N_визуал. = ' + (N * 0.10).toFixed(2) + '%)' : 'Нет (Ksd = 1.00)'; var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'Расширенный расчёт', 'Расширенный калькулятор ТКУР'); doc.autoTable({ startY: 40, head: [['Параметр', 'Значение']], body: [['Должность', _0xPN(s)], ['X (масштаб власти)', String(X)], ['T (стаж, лет)', String(T)], ['L (лидерство)', String(L)], ['Q (hard skills)', String(Q)], ['M (финансовая зрячесть)', String(M)], ['D (прокторинг)', Dval.toFixed(2)], ['P (институциональный барьер)', String(P)], ['C (командная синергия)', String(C)], ['Km (волатильность рынка)', String(Km)], ['ВЕТО СД', vetoNote], ['Qэфф (раздел 11.2)', Qeff.toFixed(3)], ['Qэфф_прокт (контур 14.2)', QeffProct.toFixed(3)], ['N (индекс риска, %)', N.toFixed(2) + '%'], ['Допустимый порог (%)', String(th) + '%'], ['Зона', _0xZT(z)], ['Грейдинг (п. 15.2)', gradeText]], theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 10, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, margin: { left: 14, right: 14 } }); var y = doc.lastAutoTable.finalY + 8; y = addPdfResultBox(doc, y, 'Индекс риска N:', N.toFixed(2) + '%', z); y = addPdfProtocolBlock(doc, y, z, protV); addPdfFooter(doc); doc.save('tkur_extended_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+function exportSim(){ try { var X = parseInt(document.getElementById('s_pos').value, 10) || 1; var T = parseFloat(document.getElementById('s_t0').value) || 1; var L = parseFloat(document.getElementById('s_l0').value) || 0.3; var Q = parseFloat(document.getElementById('s_q0').value) || 70; var M = parseFloat(document.getElementById('s_m0').value) || 0.8; var dQ = parseFloat(document.getElementById('s_dq').value) || 0; var dM = parseFloat(document.getElementById('s_dm').value) || 0; var dL = parseFloat(document.getElementById('s_dl').value) || 0; var years = 10, data = [], tcrit = null; for (var y = 0; y <= years; y++){ var N = (X * T * L) / (Q * M) * 100; var th = _0xTH(T); data.push({year:y, T:T, L:L, Q:Q, M:M, N:N, th:th, z: computeFinalColor(T, N, th)}); if (tcrit === null && N >= th) tcrit = y; T = T + 1; L = Math.min(1.0, L + dL); Q = Math.max(1, Math.min(100, Q - dQ)); M = Math.max(0.01, Math.min(1.0, M - dM)); } var last = data[data.length - 1]; var X_ext = 11 - X; var lti = checkLTI(X_ext, tcrit); var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'Симуляция Ткрит', 'Прогноз точки системного излома'); doc.autoTable({ startY: 40, head: [['Параметр', 'Значение']], body: [['X (базовая шкала)', String(X)], ['X_ext (расширенная шкала)', String(X_ext)], ['T0 (лет)', document.getElementById('s_t0').value], ['L0', document.getElementById('s_l0').value], ['Q0', document.getElementById('s_q0').value], ['M0', document.getElementById('s_m0').value], ['ΔQ', dQ.toFixed(3)], ['ΔM', dM.toFixed(3)], ['ΔL', dL.toFixed(3)], ['Ткрит (лет)', (tcrit !== null ? String(tcrit) : '> ' + years)], ['Финал N', last.N.toFixed(2) + '%'], ['LTI / Clawback', lti.triggered ? 'АКТИВИРОВАН' : 'нет']], theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 9, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, margin: { left: 14, right: 14 } }); var y = doc.lastAutoTable.finalY + 8; y = addPdfResultBox(doc, y, 'Ткрит:', (tcrit !== null ? tcrit + ' ' + pluralYears(tcrit) : '> 10 лет'), tcrit !== null && tcrit < 2 ? 'red' : tcrit !== null && tcrit <= 5 ? 'yellow' : 'green'); addPdfFooter(doc); doc.save('tkur_sim_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+function exportSTI(){ try { var N = parseFloat(document.getElementById('sti_n').value) || 0; var plan = parseFloat(document.getElementById('sti_plan').value) || 0; var thresh = parseFloat(document.getElementById('sti_thresh').value) || 1; var veto = document.getElementById('sti_veto').checked; var bonus = 0, z = 'green', msg = ''; if (veto){ bonus = plan; z = 'yellow'; msg = 'Мораторий СД: Kkn = 1.00. Позиция исключена из Зелёной зоны.'; } else if (N <= 15){ bonus = plan * 1.10; z = 'green'; msg = 'Чистая Зелёная зона: Kkn = 1.10.'; } else if (N <= thresh){ bonus = plan; z = 'green'; msg = 'Номинальный допуск: Kkn = 1.00.'; } else if (N <= thresh * 2){ bonus = plan * 0.70; z = 'yellow'; msg = 'Жёлтая зона: Kkn = 0.70.'; } else { bonus = 0; z = 'red'; msg = 'Красная зона: Kkn = 0.00.'; } var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'STI — премия', 'Расчёт премии по ТКУР'); doc.autoTable({ startY: 40, head: [['Параметр', 'Значение']], body: [['Nриск (%)', String(N)], ['План (₽)', String(plan)], ['Порог (%)', String(thresh)], ['ВЕТО СД', veto ? 'Да' : 'Нет'], ['Премия (₽)', bonus.toFixed(0)], ['Пояснение', msg]], theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 10, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, margin: { left: 14, right: 14 } }); addPdfFooter(doc); doc.save('tkur_sti_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+function exportHistoryPDF(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } var list = loadHistory(); if (!list.length){ alert('Журнал пуст.'); return; } try { var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'Журнал аттестаций', 'Все записи журнала ТКУР'); var body = list.map(function(a){ var dv = (a.proctor && a.proctor.D != null) ? a.proctor.D.toFixed(2) : '—'; return [a.finishedAt ? new Date(a.finishedAt).toLocaleString('ru-RU') : '—', a.fio || '', a.tabNumber || '', a.dept || '—', a.Q != null ? a.Q : '—', a.L != null ? a.L : '—', a.M != null ? a.M : '—', dv, (a.wrongAnswers && a.wrongAnswers.length) ? a.wrongAnswers.length : 0]; }); doc.autoTable({ startY: 40, head: [['Дата','ФИО','Таб. №','Отдел','Q','L','M','D','Ошибок']], body: body, theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 8, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, margin: { left: 10, right: 10 } }); addPdfFooter(doc); doc.save('tkur_journal_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+function exportWrongRegistryPDF(){ if (!IS_ADMIN){ alert('Доступ только администратору.'); return; } var fio = (document.getElementById('w_fio').value || '').trim(); var tab = (document.getElementById('w_tab').value || '').trim(); if (!fio || !tab){ alert('Укажите ФИО и табельный номер.'); return; } var attempt = findLatestAttempt(fio, tab); if (!attempt){ alert('Аттестации по этому сотруднику не найдены.'); return; } var wrong = attempt.wrongAnswers || []; if (!wrong.length){ alert('У сотрудника нет неправильных ответов.'); return; } try { var doc = new jspdf.jsPDF('p', 'mm', 'a4'); addPdfHeader(doc, 'Реестр неправильных ответов', 'Сотрудник: ' + attempt.fio + ' · Таб. № ' + attempt.tabNumber); var counts = {Q:0, L:0, M:0}; wrong.forEach(function(w){ if (counts[w.section] != null) counts[w.section]++; }); doc.autoTable({ startY: 40, head: [['#','Раздел','Вопрос','Ответ сотрудника','Правильный ответ']], body: wrong.map(function(w, i){ return [i + 1, sectionLabel(w.section), w.question, w.chosen, w.correct]; }), theme: 'striped', headStyles: { fillColor: PDF_STYLE.primaryColor, textColor: 255, fontStyle: 'bold' }, bodyStyles: { fontSize: 8, textColor: 40 }, alternateRowStyles: { fillColor: [245, 247, 255] }, columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 34 }, 2: { cellWidth: 62 }, 3: { cellWidth: 40 }, 4: { cellWidth: 40 } }, margin: { left: 10, right: 10 } }); var y = doc.lastAutoTable.finalY + 8; doc.setFontSize(10); doc.setTextColor(30, 30, 40); doc.text('Всего ошибок: ' + wrong.length + ' (Q: ' + counts.Q + ', L: ' + counts.L + ', M: ' + counts.M + ')', 14, y); addPdfFooter(doc); doc.save('tkur_wrong_' + (attempt.tabNumber || 'employee') + '_' + new Date().toISOString().slice(0,10) + '.pdf'); } catch(e){ console.error(e); alert('Ошибка экспорта PDF: ' + e.message); } }
+
+document.addEventListener('DOMContentLoaded', function(){
+    setXBasic(); setXExtended(); setXSim(); updateGradeLabel(); calcDigitalTrace(); updateProctorBar();
+    document.getElementById('sabotage_risk').addEventListener('change', updateSabotageState);
+    updateSabotageState();
+    updateKmState();
+});
+</script>
+
+<style>
+#tkur-cloud-btn,#tkur-hr-btn{position:fixed;right:20px;z-index:9999;border:none;border-radius:24px;color:#fff;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:10px 16px}
+#tkur-cloud-btn{bottom:20px;background:#1f6feb}
+#tkur-hr-btn{bottom:76px;background:#5b3fd6}
+.tkur-modal{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;display:none;background:rgba(20,20,30,.6)}
+.tkur-modal.open{display:block}
+.tkur-box{background:#fff;color:#222;border-radius:14px;max-width:680px;width:94%;max-height:88vh;overflow:auto;padding:20px;margin:3vh auto;box-sizing:border-box;font-family:inherit}
+.tkur-box h3{margin:0 0 6px}
+.tkur-box h4{margin:16px 0 4px}
+.tkur-box .muted{color:#777;font-size:13px;margin:0 0 12px}
+.tkur-box label{display:block;font-size:13px;margin:10px 0 4px}
+.tkur-box input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.tkur-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tkur-box .tbtn{padding:8px 14px;border:none;border-radius:8px;background:#5b3fd6;color:#fff;font-size:14px;cursor:pointer}
+.tkur-box .tbtn.sec{background:#e8e8f5;color:#333}
+.tkur-box .msg{margin-top:10px;font-size:13px;min-height:18px}
+.tkur-box table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.tkur-box th,.tkur-box td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}
+.tk-link{word-break:break-all;background:#f4f4fb;padding:6px 8px;border-radius:6px;font-size:12px;margin-top:6px}
+#tkur-invite-banner{position:fixed;left:0;right:0;top:0;z-index:9998;background:#1f6feb;color:#fff;padding:8px 14px;font-size:14px;text-align:center}
+</style>
+<button id="tkur-cloud-btn" type="button">☁ Облако</button>
+<button id="tkur-hr-btn" type="button">🏢 Кабинет компании</button>
+<div id="tkur-cloud-modal" class="tkur-modal"><div class="tkur-box" id="tkur-cloud-box"></div></div>
+<div id="tkur-hr-modal" class="tkur-modal"><div class="tkur-box" id="tkur-hr-box"></div></div>
+<script>
+(function(){
+  /* ---------- приглашение из ссылки ---------- */
+  var INVITE_CODE = '';
+  try {
+    var m = location.search.match(/[?&]invite=([^&]+)/);
+    if (m) INVITE_CODE = decodeURIComponent(m[1]);
+  } catch (e) {}
+  window.INVITE_CODE = INVITE_CODE;
+  if (INVITE_CODE) {
+    apiCall('invite_info', {code: INVITE_CODE}).then(function(r){
+      if (!r || !r.ok) return;
+      var b = document.createElement('div');
+      b.id = 'tkur-invite-banner';
+      b.textContent = 'Аттестация по приглашению: ' + r.company_name;
+      document.body.appendChild(b);
+    }).catch(function(){});
+  }
+
+  /* ---------- общие утилиты ---------- */
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function copyText(v, done){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, function(){ fallbackCopy(v, done); });
+    } else { fallbackCopy(v, done); }
+  }
+  function fallbackCopy(v, done){
+    var ta = document.createElement('textarea'); ta.value = v;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function wireModal(id, boxId, openFn){
+    var modal = document.getElementById(id), box = document.getElementById(boxId);
+    modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('open'); });
+    return { open: function(){ modal.classList.add('open'); openFn(box); } };
+  }
+
+  /* ---------- личное облако ---------- */
+  var cloud = wireModal('tkur-cloud-modal', 'tkur-cloud-box', function(box){
+    var authed = false;
+    try { authed = !!localStorage.getItem('tkur_token'); } catch (e) {}
+    if (authed) {
+      box.innerHTML = '<h3>☁ Личное облако</h3>' +
+        '<p class="muted">Вошли как <b>' + esc(localStorage.getItem('tkur_email') || '') + '</b>. Каждый завершённый расчёт сохраняется на сервере.</p>' +
+        '<div class="row"><button class="tbtn sec" id="tc-out">Выйти</button></div>' +
+        '<div class="msg" id="tc-msg"></div>';
+      document.getElementById('tc-out').onclick = function(){
+        localStorage.removeItem('tkur_token'); localStorage.removeItem('tkur_email');
+        box.innerHTML = '<div class="msg">Вы вышли из личного облака.</div>';
+      };
+    } else {
+      box.innerHTML = '<h3>☁ Личное облако</h3>' +
+        '<p class="muted">Личный аккаунт для сохранения своих расчётов. Для кабинета компании используйте кнопку «Кабинет компании».</p>' +
+        '<div id="tc-reg">' +
+          '<label>Email</label><input id="tc-email" type="email">' +
+          '<label>Пароль (минимум 6 символов)</label><input id="tc-pass" type="password">' +
+          '<div class="row"><button class="tbtn" id="tc-reg-btn">Регистрация</button>' +
+          '<button class="tbtn sec" id="tc-to-login">Уже есть аккаунт — войти</button></div></div>' +
+        '<div id="tc-login" style="display:none">' +
+          '<label>Email</label><input id="tc-email2" type="email">' +
+          '<label>Пароль</label><input id="tc-pass2" type="password">' +
+          '<div class="row"><button class="tbtn" id="tc-login-btn">Войти</button>' +
+          '<button class="tbtn sec" id="tc-to-reg">Создать аккаунт</button></div></div>' +
+        '<div class="msg" id="tc-msg"></div>';
+      document.getElementById('tc-to-login').onclick = function(){ reg().style.display = 'none'; log().style.display = 'block'; };
+      document.getElementById('tc-to-reg').onclick = function(){ log().style.display = 'none'; reg().style.display = 'block'; };
+      function reg(){ return document.getElementById('tc-reg'); }
+      function log(){ return document.getElementById('tc-login'); }
+      reg().style.display = 'block';
+      document.getElementById('tc-reg-btn').onclick = function(){
+        var email = document.getElementById('tc-email').value.trim().toLowerCase();
+        var pass = document.getElementById('tc-pass').value;
+        msg('Создаём аккаунт…');
+        apiCall('register', {email: email, password: pass}).then(function(r){
+          if (r.error) return msg(r.error);
+          msg('Аккаунт создан. Войдите.');
+          reg().style.display = 'none'; log().style.display = 'block';
+          document.getElementById('tc-email2').value = email;
+        }).catch(function(e){ msg('Ошибка сети: ' + e); });
+      };
+      document.getElementById('tc-login-btn').onclick = function(){
+        var email = document.getElementById('tc-email2').value.trim().toLowerCase();
+        var pass = document.getElementById('tc-pass2').value;
+        msg('Входим…');
+        apiCall('login', {email: email, password: pass}).then(function(r){
+          if (r.error) return msg(r.error);
+          localStorage.setItem('tkur_token', r.token);
+          localStorage.setItem('tkur_email', r.email);
+          box.innerHTML = '<h3>☁ Личное облако</h3><div class="msg">Готово: вы вошли как <b>' + esc(r.email) + '</b>. Результаты аттестаций будут сохраняться в облаке.</div>';
+        }).catch(function(e){ msg('Ошибка сети: ' + e); });
+      };
+    }
+    function msg(t){ document.getElementById('tc-msg').textContent = t; }
+  });
+
+  /* ---------- кабинет компании ---------- */
+  var hr = wireModal('tkur-hr-modal', 'tkur-hr-box', function(box){
+    try {
+      window.HR_TOKEN = localStorage.getItem('tkur_hr_token') || '';
+      window.HR_COMPANY = localStorage.getItem('tkur_hr_company') || '';
+    } catch (e) { window.HR_TOKEN = window.HR_TOKEN || ''; }
+    if (window.HR_TOKEN) return renderCabinet();
+    renderAuth();
+
+    function renderAuth(){
+      box.innerHTML = '<h3>🏢 Кабинет компании</h3>' +
+        '<p class="muted">Регистрация создаёт личный кабинет компании. Вход — по email и паролю.</p>' +
+        '<div id="hr-reg" style="display:none">' +
+          '<label>Название компании</label><input id="hr-company" placeholder="ООО «Пример»">' +
+          '<label>Email HR</label><input id="hr-email" type="email" placeholder="hr@company.ru">' +
+          '<label>Пароль (минимум 6 символов)</label><input id="hr-pass" type="password">' +
+          '<div class="row"><button class="tbtn" id="hr-reg-btn">Создать кабинет</button>' +
+          '<button class="tbtn sec" id="hr-to-login">Уже есть кабинет — войти</button></div></div>' +
+        '<div id="hr-login" style="display:none">' +
+          '<label>Email HR</label><input id="hr-email2" type="email">' +
+          '<label>Пароль</label><input id="hr-pass2" type="password">' +
+          '<div class="row"><button class="tbtn" id="hr-login-btn">Войти</button>' +
+          '<button class="tbtn sec" id="hr-to-reg">Создать новый кабинет</button></div></div>' +
+        '<div class="msg" id="hr-msg"></div>';
+      document.getElementById('hr-to-login').onclick = function(){ rge().style.display = 'none'; lge().style.display = 'block'; };
+      document.getElementById('hr-to-reg').onclick = function(){ lge().style.display = 'none'; rge().style.display = 'block'; };
+      function rge(){ return document.getElementById('hr-reg'); }
+      function lge(){ return document.getElementById('hr-login'); }
+      rge().style.display = 'block';
+      document.getElementById('hr-reg-btn').onclick = function(){
+        var b = { company: document.getElementById('hr-company').value.trim(),
+                  email: document.getElementById('hr-email').value.trim().toLowerCase(),
+                  password: document.getElementById('hr-pass').value };
+        msg('Создаём кабинет…');
+        apiCall('register_company', b).then(function(r){
+          if (r.error) return msg(r.error);
+          msg('Кабинет создан. Войдите.');
+          rge().style.display = 'none'; lge().style.display = 'block';
+          document.getElementById('hr-email2').value = b.email;
+        }).catch(function(e){ msg('Ошибка сети: ' + e); });
+      };
+      document.getElementById('hr-login-btn').onclick = function(){
+        var email = document.getElementById('hr-email2').value.trim().toLowerCase();
+        var pass = document.getElementById('hr-pass2').value;
+        msg('Входим…');
+        apiCall('hr_login', {email: email, password: pass}).then(function(r){
+          if (r.error) return msg(r.error);
+          window.HR_TOKEN = r.token; window.HR_COMPANY = r.company;
+          try { localStorage.setItem('tkur_hr_token', r.token); localStorage.setItem('tkur_hr_company', r.company); } catch (e) {}
+          renderCabinet();
+        }).catch(function(e){ msg('Ошибка сети: ' + e); });
+      };
+    }
+
+    function renderCabinet(){
+      box.innerHTML = '<h3>🏢 ' + esc(window.HR_COMPANY || 'Кабинет компании') + '</h3>' +
+        '<p class="muted">Создавайте ссылки и отправляйте сотрудникам. Результаты появятся здесь автоматически.</p>' +
+        '<label>Назначение ссылки (необязательно)</label><input id="hr-label" placeholder="Например: Аттестация отдела продаж, декабрь">' +
+        '<div class="row"><button class="tbtn" id="hr-gen">+ Сгенерировать ссылку</button>' +
+        '<button class="tbtn sec" id="hr-refresh">Обновить</button>' +
+        '<button class="tbtn sec" id="hr-out">Выйти</button></div>' +
+        '<div class="msg" id="hr-msg"></div>' +
+        '<h4>Ссылки для сотрудников</h4><div id="hr-invites">Загрузка…</div>' +
+        '<h4>Результаты сотрудников</h4><div id="hr-results">Загрузка…</div>';
+      document.getElementById('hr-gen').onclick = genInvite;
+      document.getElementById('hr-refresh').onclick = loadData;
+      document.getElementById('hr-out').onclick = function(){
+        window.HR_TOKEN = ''; window.HR_COMPANY = '';
+        try { localStorage.removeItem('tkur_hr_token'); localStorage.removeItem('tkur_hr_company'); } catch (e) {}
+        renderAuth();
+      };
+      loadData();
+    }
+
+    function msg(t){ document.getElementById('hr-msg').textContent = t; }
+
+    function genInvite(){
+      msg('Генерируем…');
+      apiCall('hr_create_invite', {token: window.HR_TOKEN, label: document.getElementById('hr-label').value.trim()})
+        .then(function(r){
+          if (r.error) return msg(r.error);
+          msg('Ссылка создана — скопируйте её из таблицы ниже.');
+          loadData();
+        }).catch(function(e){ msg('Ошибка сети: ' + e); });
+    }
+
+    function loadData(){
+      apiCall('hr_list_invites', {token: window.HR_TOKEN}).then(function(r){
+        if (r.error) { document.getElementById('hr-invites').textContent = r.error; return; }
+        var rows = r.invites || [];
+        var h = '<table><tr><th>Код</th><th>Назначение</th><th>Пройдено</th><th>Действует до</th><th>Ссылка</th></tr>';
+        if (!rows.length) h += '<tr><td colspan="5">Ссылок пока нет</td></tr>';
+        rows.forEach(function(i){
+          var link = location.origin + location.pathname + '?invite=' + encodeURIComponent(i.code);
+          h += '<tr><td><b>' + esc(i.code) + '</b></td><td>' + esc(i.label || '—') + '</td><td>' + i.used_count + (i.max_uses > 0 ? ' / ' + i.max_uses : '') + '</td><td>' + esc(i.expires_at_text || 'бессрочно') + '</td>' +
+               '<td><div class="tk-link">' + esc(link) + '</div>' +
+               '<button class="tbtn sec" data-copy="' + esc(link) + '" style="margin-top:4px">Скопировать</button></td></tr>';
+        });
+        h += '</table>';
+        document.getElementById('hr-invites').innerHTML = h;
+        Array.prototype.forEach.call(box.querySelectorAll('[data-copy]'), function(btn){
+          btn.onclick = function(){ copyText(btn.getAttribute('data-copy'), function(){ msg('Ссылка скопирована'); }); };
+        });
+      }).catch(function(){ document.getElementById('hr-invites').textContent = 'Ошибка сети'; });
+      apiCall('hr_results', {token: window.HR_TOKEN}).then(function(r){
+        if (r.error) { document.getElementById('hr-results').textContent = r.error; return; }
+        var rows = r.results || [];
+        var h = '<table><tr><th>Дата</th><th>Сотрудник</th><th>Код ссылки</th><th>Результаты</th></tr>';
+        if (!rows.length) h += '<tr><td colspan="4">Пока никто не прошёл тест по вашим ссылкам</td></tr>';
+        rows.forEach(function(x){
+          var d = x.payload || {};
+          var name = d.fio || d.name || d['ФИО'] || '—';
+          var total = d.total || d.result || d.score || '';
+          h += '<tr><td>' + esc(x.created_at_text || '') + '</td><td>' + esc(name) + '</td><td>' + esc(x.invite_code || '') + '</td><td>' + esc(total || 'см. детали в журнале') + '</td></tr>';
+        });
+        h += '</table>';
+        document.getElementById('hr-results').innerHTML = h;
+      }).catch(function(){ document.getElementById('hr-results').textContent = 'Ошибка сети'; });
+    }
+  });
+
+  document.getElementById('tkur-cloud-btn').onclick = function(){ cloud.open(); };
+  document.getElementById('tkur-hr-btn').onclick = function(){ hr.open(); };
+})();
+</script>
+
+</body>
+</html>
